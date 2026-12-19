@@ -1,0 +1,13 @@
+base-url: https://notify.example.com
+listen-http: "127.0.0.1:8080"
+# Only trust this header behind a controlled proxy on a private origin.
+behind-proxy: true
+proxy-forwarded-header: CF-Connecting-IP
+cache-file: /var/lib/ntfy/cache.db
+cache-duration: 24h
+auth-file: /var/lib/ntfy/user.db
+auth-default-access: deny-all
+enable-signup: false
+enable-login: false
+web-root: disable
+upstream-base-url: https://ntfy.sh

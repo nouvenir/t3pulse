@@ -1,0 +1,14 @@
+t3:
+  url: http://127.0.0.1:3773/mcp
+  cli: /Users/example/.local/bin/t3
+  baseDir: /Users/example/.t3
+ntfy:
+  url: http://127.0.0.1:8080
+  topicPrefix: t3
+  tokenFile: /Users/example/.config/t3pulse/publisher.token
+notifications:
+  language: en
+  completionDelay: 10s
+  maxReplayAge: 5m
+  includeSubagents: false
+  includeScratch: true

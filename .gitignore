@@ -1,0 +1,12 @@
+/dist/
+/t3pulse
+/config.yml
+/.env
+*.token
+session.json
+state.json
+writer.lock
+/deploy/ntfy/server.yml
+/docs/designs/**/review-log.md
+/docs/designs/**/review-state.json
+.DS_Store

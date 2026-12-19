@@ -1,0 +1,14 @@
+services:
+  ntfy:
+    image: binwiederhier/ntfy:v2.38.4
+    command: serve
+    restart: unless-stopped
+    environment:
+      NTFY_LISTEN_HTTP: ":8080"
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./server.yml:/etc/ntfy/server.yml:ro
+      - ntfy-data:/var/lib/ntfy
+volumes:
+  ntfy-data: {}

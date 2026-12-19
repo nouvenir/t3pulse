@@ -1,0 +1,14 @@
+[Unit]
+Description=T3 Code project notifications
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/t3pulse serve
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+UMask=0077
+Restart=on-abnormal
+RestartSec=30s
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

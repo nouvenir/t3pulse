@@ -1,0 +1,18 @@
+class T3pulse < Formula
+  desc "Forward read-only T3 Code events to project topics in ntfy"
+  homepage "@HOMEPAGE@"
+  url "@SOURCE_ARCHIVE@"
+  version "@VERSION@"
+  sha256 "@SHA256@"
+  license "MIT"
+
+  depends_on "go" => :build
+
+  def install
+    system "go", "build", *std_go_args, "./cmd/t3pulse"
+  end
+
+  test do
+    assert_match "t3pulse serve", shell_output("#{bin}/t3pulse --help")
+  end
+end

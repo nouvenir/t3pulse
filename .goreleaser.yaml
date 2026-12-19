@@ -1,0 +1,32 @@
+version: 2
+project_name: t3pulse
+
+builds:
+  - main: ./cmd/t3pulse
+    binary: t3pulse
+    env:
+      - CGO_ENABLED=0
+    flags: [-trimpath]
+    goos: [darwin, linux]
+    goarch: [amd64, arm64]
+
+archives:
+  - formats: [tar.gz]
+    name_template: "t3pulse_{{ .Os }}_{{ .Arch }}"
+    files:
+      - LICENSE
+      - README.md
+      - deploy/launchd/*
+      - deploy/systemd/*
+      - deploy/ntfy/compose.yml
+      - deploy/ntfy/server.example.yml
+      - deploy/homebrew/*
+      - deploy/config.example.yml
+      - docs/deployment.md
+      - docs/acceptance.md
+
+checksum:
+  name_template: checksums.txt
+
+release:
+  disable: true
