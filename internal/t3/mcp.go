@@ -24,6 +24,11 @@ var idPattern = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9_:.-]{0,511}$`)
 
 func ValidID(id string) bool { return idPattern.MatchString(id) }
 
+func ValidThreadID(id string) bool {
+	// Delegated IDs embed escaped command IDs. Keep the original bytes for lookups and links.
+	return len(id) <= 512 && ValidID(strings.ReplaceAll(id, "%3A", ":"))
+}
+
 type Project struct {
 	ID, Title, WorkspaceRoot string
 	ArchivedAt, DeletedAt    *time.Time
@@ -39,7 +44,7 @@ func (t Thread) Environment() string {
 	const prefix = "https://app.t3.codes/threads/"
 	env, tail, ok := strings.Cut(strings.TrimPrefix(t.Link, prefix), "/")
 	id, e := url.PathUnescape(tail)
-	if !strings.HasPrefix(t.Link, prefix) || !ok || !ValidID(env) || e != nil || id != t.ThreadID || !ValidID(id) {
+	if !strings.HasPrefix(t.Link, prefix) || !ok || !ValidID(env) || e != nil || id != t.ThreadID || !ValidThreadID(id) {
 		return ""
 	}
 	return env
@@ -199,7 +204,7 @@ func (s Session) Poll(ctx context.Context, name, cursor string) (Batch, error) {
 	b.Cursor, b.HasMore, b.Truncated = r.Cursor, r.HasMore, r.Truncated
 	for _, e := range r.Events {
 		d := e.Data
-		if d.Type != name || d.ID == "" || !ValidID(d.ThreadID) || !ValidID(d.ProjectID) || d.OccurredAt.IsZero() || name == Settled && d.RunID == "" || name != Settled && d.RequestID == "" {
+		if d.Type != name || d.ID == "" || !ValidThreadID(d.ThreadID) || !ValidID(d.ProjectID) || d.OccurredAt.IsZero() || name == Settled && d.RunID == "" || name != Settled && d.RequestID == "" {
 			return Batch{}, ErrResponse
 		}
 		b.Events = append(b.Events, d)

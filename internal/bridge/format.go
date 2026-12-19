@@ -130,7 +130,7 @@ func format(n Notice, lang string) ([]message, error) {
 	case "approval", "question", "input", "completed", "failed":
 		m.Title = clean(n.Project, "Project", 180) + " · " + provider(n.Provider)
 		m.Body = text + " · " + clean(n.Title, "Thread", 720)
-		if t3.ValidID(n.Environment) && t3.ValidID(n.Thread) {
+		if t3.ValidID(n.Environment) && t3.ValidThreadID(n.Thread) {
 			m.Click = "t3code://threads/" + url.QueryEscape(n.Environment) + "/" + url.QueryEscape(n.Thread)
 		}
 	}

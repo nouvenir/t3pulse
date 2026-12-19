@@ -27,7 +27,7 @@ func indexThreads(c Config, rows []t3.Thread) (snapshot, error) {
 		if env := t.Environment(); env != "" && env != c.Environment {
 			return nil, ErrEnvironment
 		}
-		if _, dup := result[t.ThreadID]; dup || !t3.ValidID(t.ThreadID) || !t3.ValidID(t.ProjectID) {
+		if _, dup := result[t.ThreadID]; dup || !t3.ValidThreadID(t.ThreadID) || !t3.ValidID(t.ProjectID) {
 			return nil, t3.ErrResponse
 		}
 		result[t.ThreadID] = t
