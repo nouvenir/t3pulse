@@ -52,6 +52,17 @@ func TestConfig(t *testing.T) {
 	}
 }
 
+func TestExampleConfig(t *testing.T) {
+	data := readBytes(t, "../../deploy/config.example.yml")
+	c, err := config(string(data), map[string]string{"T3PULSE_T3_BASE_DIR": t.TempDir()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.Version != 2 || c.Ntfy.Anonymous || c.Ntfy.TokenFile == "" || c.Routing.Strategy != "per-project" || c.Routing.Allocation != "prefix" {
+		t.Fatal("expected an authenticated per-project installation")
+	}
+}
+
 func project(id, name string) t3.Project {
 	return t3.Project{ID: id, Title: name, WorkspaceRoot: "/fixture/" + id}
 }

@@ -1,5 +1,5 @@
-# Update active projects and their topics together
+# Keep topic assignments across changes to the active list
 
-A single-topic installation can have active projects without individual topics. When switching to per-project routing with automatic allocation, [clear the active list](../../internal/bridge/routing.go) and retain the saved assignments. The first scan rebuilds the list and fills in missing topics. With reserved allocation, projects without topics stay visible so the operator can assign them.
+People can stay subscribed after a project disappears. [Reusing its topic](../../internal/bridge/projects_test.go) for a new project with the same name would send alerts to the old subscribers.
 
-[Reconciliation](../../internal/bridge/projects.go) stages changes until the entire scan succeeds. Even a Scratch identity conflict on the last project must leave the previous list and assignments intact. Otherwise a rejected scan could change where subscribers receive alerts.
+When [switching to per-project routing](../../internal/bridge/routing_test.go), automatic allocation rebuilds the active list on the next scan so every listed project has a topic. Reserved allocation keeps unassigned projects visible so operators can find their IDs and assign topics.

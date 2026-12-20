@@ -57,3 +57,13 @@ t3pulse --help
 ```
 
 Keep the PATH setting in your shell profile if needed. Follow [the first alert steps](../README.md#run-it-on-the-t3-host) or [pick another server](deployment.md). **Start with `t3pulse init`.** The example YAML is a reference for edits. Copying it and running `login` fails because the saved subscription state is missing.
+
+## Unattended setup
+
+Check the [effective paths](configuration.md#files-and-overrides) first. If any installation files exist, use [upgrade and recovery](upgrade.md). For a fresh install, the command below **grants read-only T3 access without another prompt**. It uses one public ntfy.sh topic with minimal alerts and leaves background operation off. Anyone who learns the topic can read or send alerts. Choose a [protected setup](deployment.md) if needed.
+
+```sh
+t3pulse init --ntfy-url https://ntfy.sh --non-interactive
+```
+
+After a successful setup, `t3pulse doctor --json` checks both servers without publishing. Run `t3pulse projects` in a private terminal to find your subscription. Keep topics and credentials out of chat and logs. [Check the locked phone](deployment.md#check-phone-delivery) before relying on alerts.

@@ -68,7 +68,23 @@ type Batch struct {
 
 type args = map[string]any
 
+func readOnlyRPC(method, name string) bool {
+	switch method {
+	case "events/list":
+		return name == ""
+	case "events/poll", "events/stream":
+		return slices.Contains(Streams, name)
+	case "tools/call":
+		return name == "t3_project_list" || name == "t3_thread_list" || name == "t3_thread_read"
+	default:
+		return false
+	}
+}
+
 func (s Session) rpc(method, name string, a args, cursor string) (args, http.Header, error) {
+	if !readOnlyRPC(method, name) {
+		return nil, nil, ErrAuth
+	}
 	if _, err := Origin(s.URL, "/mcp"); err != nil || s.Scope != Scope || !validToken(s.Token) || !s.Expires.After(time.Now()) {
 		return nil, nil, ErrAuth
 	}

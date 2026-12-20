@@ -7,8 +7,7 @@ Record the T3, ntfy server, phone app and OS versions. Use synthetic projects an
 Start a timer with T3 Code already running. Use [a new installation](../README.md#run-it-on-the-t3-host) and a synthetic question. On iPhone and Android record elapsed time to the first locked-screen test alert separately. Aim for five minutes. Record the server acceptance time, actual arrival and any later thread opening as separate results.
 
 1. Try a single feed with `t3pulse test` and per-project routing with `t3pulse test TOPIC`. Keep public topic names private. Verify that minimal alerts have no project, title or link.
-2. Repeat the [agent setup](agent-setup.md) in a disposable home. Confirm the agent reports only sanitized diagnostics and waits for phone confirmation.
-3. Try a protected topic with detailed alerts. Verify the intended readers, title and link. Check a missing reservation with other projects active. The unassigned project should stay silent.
+2. Try a protected topic with detailed alerts. Verify the intended readers, title and link.
 
 ## Before opening the tunnel
 
@@ -71,21 +70,7 @@ Pending on native macOS and Linux. Use a disposable account with no existing ser
 
 ## Development checks
 
-Run from a source checkout with a fresh output directory. The release command builds local snapshots only.
-
-```sh
-gofmt -l cmd internal
-go mod verify
-go vet ./...
-go test ./...
-go test -race ./...
-GOOS=linux GOARCH=amd64 go build ./...
-GOOS=linux GOARCH=arm64 go build ./...
-goreleaser check
-goreleaser release --snapshot
-```
-
-Use Go 1.25+ and GoReleaser v2. The snapshot targets Darwin and Linux on amd64 and arm64. Check the archive checksums, unpack the archive for this host in a private temporary directory, and run its `t3pulse doctor` against a disposable configuration. The release configuration disables publishing.
+From a fresh checkout, run `go test -race ./...` for the local suite. Use GoReleaser v2 with `goreleaser release --snapshot` to build all four archives. [Verify and unpack](installation.md#from-a-snapshot) the archive for your host.
 
 The optional integration tests are for disposable fixtures only. They can create real read-only sessions and publish synthetic directories. Keep their environment variables unset for the normal unit suite.
 

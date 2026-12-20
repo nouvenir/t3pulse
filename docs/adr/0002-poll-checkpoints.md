@@ -1,5 +1,5 @@
-# Save polled events and their cursors together
+# Save pending alerts and poll cursors together
 
-[Push notifications](../../internal/t3/mcp.go) wake the bridge. Only a poll returns a batch with its matching resume cursor. Advancing the cursor on a wake-up could skip work after a crash.
+Only a poll pairs a batch with its resume cursor. Advancing on a stream wake-up could skip alerts after a crash.
 
-The [service loop](../../internal/bridge/service.go) keeps the last saved snapshot separate while it applies a batch. It saves changed cursors and pending deliveries together before publishing. An idle poll that leaves the snapshot unchanged costs a comparison but avoids a file sync and rename.
+The bridge [saves the cursor and pending alerts together before publishing](../../internal/bridge/pages_test.go). A crash after ntfy accepts an alert but before the bridge records success can cause a duplicate.

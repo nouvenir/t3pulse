@@ -63,6 +63,16 @@ func TestAllocationLifecycle(t *testing.T) {
 			if err := s.activate(c, dir); err != nil {
 				t.Fatal(err)
 			}
+			s, err := ReadState(dir, c)
+			if err != nil {
+				t.Fatal("restart before the first per-project scan", err)
+			}
+			if s.RoutingPending(c) {
+				t.Fatal("restart lost the routing change")
+			}
+			if kind == "reserved" && len(s.Rows()) != len(projects) {
+				t.Fatal("restart hid projects awaiting reservations", s.Rows())
+			}
 			if err := s.Reconcile(c, projects); err != nil {
 				t.Fatal(err)
 			}
@@ -79,7 +89,7 @@ func TestAllocationLifecycle(t *testing.T) {
 			if err := s.Save(dir); err != nil {
 				t.Fatal(err)
 			}
-			s, err := ReadState(dir, c)
+			s, err = ReadState(dir, c)
 			if err != nil {
 				t.Fatal(err)
 			}

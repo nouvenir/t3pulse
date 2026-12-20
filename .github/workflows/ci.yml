@@ -15,9 +15,16 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - run: test -z "$(gofmt -l cmd internal)"
+      - run: |
+          files=$(gofmt -l cmd internal)
+          if [ -n "$files" ]; then
+            echo "$files"
+            exit 1
+          fi
       - run: go mod verify
       - run: go vet ./...
       - run: go test -race ./...
+      - run: GOARCH=amd64 CGO_ENABLED=0 go build -trimpath ./...
+      - run: GOARCH=arm64 CGO_ENABLED=0 go build -trimpath ./...
       - run: go build -trimpath ./cmd/t3pulse
       - run: ./t3pulse --help

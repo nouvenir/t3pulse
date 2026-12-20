@@ -1,15 +1,57 @@
 package bridge
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"testing"
 	"time"
 
 	"t3pulse/internal/t3"
 )
+
+func TestCheckpointBeforePublish(t *testing.T) {
+	c, err := config(singleConfig, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch name := r.Header.Get("Mcp-Name"); name {
+		case "t3_thread_list":
+			fmt.Fprint(w, `{"result":{"structuredContent":{"threads":[{"threadId":"one","projectId":"a","waitingForInput":true}],"nextCursor":null}}}`)
+		case "t3_project_list":
+			fmt.Fprint(w, `{"result":{"structuredContent":{"projects":[{"id":"a","title":"Portal","workspaceRoot":"/src"}],"nextCursor":null}}}`)
+		default:
+			fmt.Fprintf(w, `{"result":{"events":[],"cursor":%q}}`, "tail-"+name)
+		}
+	}))
+	defer srv.Close()
+	at := time.Now()
+	v := service{
+		cfg: c, dir: filepath.Join(t.TempDir(), "state"), state: NewState(c), report: func(string) {},
+		session: t3.Session{URL: srv.URL + "/mcp", Token: "fixture", Scope: t3.Scope, Expires: at.Add(2 * t3.RenewWindow)},
+	}
+	published := false
+	v.publish = func(_ context.Context, n Notice) Outcome {
+		saved, err := ReadState(v.dir, c)
+		if err != nil || saved.Pending[waitPrefix("one")].Kind != "input" || n.Topic != saved.SingleTopic {
+			t.Fatal("delivery was not durable at publish time", err)
+		}
+		for _, stream := range t3.Streams {
+			if saved.Cursors[stream] != "tail-"+stream {
+				t.Errorf("missing checkpoint for %s", stream)
+			}
+		}
+		published = true
+		return Outcome{}
+	}
+	if err := v.cycle(t.Context(), at); err != nil || !published {
+		t.Fatal("missing delivery", err)
+	}
+}
 
 func TestDelegatedThreadID(t *testing.T) {
 	const id = "thread:delegated-task:command%3Amcp%3Aabc"

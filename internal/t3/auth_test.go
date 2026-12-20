@@ -35,6 +35,37 @@ func TestTrustBoundaries(t *testing.T) {
 	}
 }
 
+func TestReadOnlyRPC(t *testing.T) {
+	if Scope != "orchestration:read" {
+		t.Fatal("unexpected grant scope")
+	}
+	s := Session{URL: "http://127.0.0.1:3773/mcp", Token: "fixture", Scope: Scope, Expires: time.Now().Add(time.Hour)}
+	for _, tc := range []struct {
+		method, name string
+		allowed      bool
+	}{
+		{"events/list", "", true},
+		{"events/poll", Input, true},
+		{"events/stream", Settled, true},
+		{"tools/call", "t3_project_list", true},
+		{"tools/call", "t3_thread_list", true},
+		{"tools/call", "t3_thread_read", true},
+		{"tools/call", "t3_thread_send", false},
+		{"events/poll", "t3_thread_read", false},
+		{"events/list", Input, false},
+		{"other", "", false},
+	} {
+		body, headers, err := s.rpc(tc.method, tc.name, args{}, "")
+		if (err == nil) != tc.allowed || !tc.allowed && (body != nil || headers != nil) {
+			t.Errorf("unexpected authorization for %s %q", tc.method, tc.name)
+		}
+	}
+	s.Scope += " orchestration:write"
+	if _, _, err := s.rpc("events/list", "", nil, ""); !errors.Is(err, ErrAuth) {
+		t.Fatal("accepted excess scope")
+	}
+}
+
 func TestRenewRefusesRevocation(t *testing.T) {
 	dir := t.TempDir()
 	cli := filepath.Join(dir, "cli")

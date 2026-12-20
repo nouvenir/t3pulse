@@ -6,7 +6,7 @@ Get a phone alert when [T3 Code](https://t3.codes/) needs your input, finishes a
 >
 > Approval needed
 
-[Install t3pulse](docs/installation.md) · [Upgrade an existing setup](docs/upgrade.md) · [Set up with an agent](docs/agent-setup.md)
+[Install t3pulse](docs/installation.md) · [Upgrade an existing setup](docs/upgrade.md) · [Unattended setup](docs/installation.md#unattended-setup)
 
 ## Run it on the T3 host
 
@@ -32,10 +32,4 @@ All four setups support both routing choices. Each phone can mute its own subscr
 
 **Self-hosting?** Set up [iPhone wake-ups](docs/deployment.md#iphone) if any subscriber uses an iPhone. [Android](docs/deployment.md#android) connects directly to your server. Opening a thread also requires a connection to T3.
 
-## Set up with an agent
-
-Open the checkout or unpacked archive on the T3 host and copy this prompt.
-
-> Follow [`docs/agent-setup.md`](docs/agent-setup.md) to set up t3pulse. Check for an existing setup first. Ask me about privacy and authorization. Keep topics and secrets out of chat. Let me subscribe and confirm the lock-screen test.
-
-[Configuration](docs/configuration.md) · [Background services](docs/deployment.md#background-services) · [Troubleshooting](docs/deployment.md#troubleshooting) · [Acceptance checks](docs/acceptance.md) · [Glossary](GLOSSARY.md) · [MIT license](LICENSE)
+[Configuration](docs/configuration.md) · [Background services](docs/deployment.md#background-services) · [Troubleshooting](docs/deployment.md#troubleshooting) · [Acceptance checks](docs/acceptance.md) · [MIT license](LICENSE)

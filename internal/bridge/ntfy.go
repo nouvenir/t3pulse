@@ -47,6 +47,11 @@ func (p *Publisher) request(ctx context.Context, method, path string, data []byt
 	return p.client.Do(req)
 }
 
+func decodeResponse(body io.Reader, limit int64, dst any) bool {
+	data, err := io.ReadAll(io.LimitReader(body, limit+1))
+	return err == nil && int64(len(data)) <= limit && json.Unmarshal(data, dst) == nil
+}
+
 func (p *Publisher) Health(ctx context.Context) error {
 	r, err := p.request(ctx, "GET", "/v1/health", nil)
 	if err != nil {
@@ -54,7 +59,7 @@ func (p *Publisher) Health(ctx context.Context) error {
 	}
 	defer r.Body.Close()
 	var health struct{ Healthy bool }
-	if r.StatusCode != 200 || json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&health) != nil || !health.Healthy {
+	if r.StatusCode != 200 || !decodeResponse(r.Body, 4096, &health) || !health.Healthy {
 		return errNtfy
 	}
 	return nil
@@ -85,9 +90,8 @@ func (p *Publisher) send(ctx context.Context, m message) Outcome {
 		return Outcome{Reject: true}
 	}
 	if r.StatusCode >= 200 && r.StatusCode < 300 {
-		b, err := io.ReadAll(io.LimitReader(r.Body, 16<<10))
 		var ack struct{ ID, Topic string }
-		if err == nil && json.Unmarshal(b, &ack) == nil && ack.ID != "" && ack.Topic == m.Topic {
+		if decodeResponse(r.Body, 16<<10, &ack) && ack.ID != "" && ack.Topic == m.Topic {
 			return Outcome{}
 		}
 	}

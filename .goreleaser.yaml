@@ -16,12 +16,10 @@ archives:
     files:
       - LICENSE
       - README.md
-      - GLOSSARY.md
       - docs/assets/logo.svg
       - docs/assets/pulse.svg
       - docs/assets/wordmark.svg
       - docs/installation.md
-      - docs/agent-setup.md
       - docs/upgrade.md
       - docs/configuration.md
       - deploy/launchd/local.t3pulse.plist

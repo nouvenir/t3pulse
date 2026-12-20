@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -42,6 +43,32 @@ func TestFormat(t *testing.T) {
 	b, _ := json.Marshal(ms[0])
 	if ms[0].Click != "" || len(ms[0].Title) > 512 || !utf8.ValidString(ms[0].Title) || len(b) > 8192 {
 		t.Fatal("budget or URL")
+	}
+}
+
+func TestThreadPayloadFields(t *testing.T) {
+	for _, lang := range []string{"en", "zh"} {
+		for _, kind := range strings.Fields("approval question input completed failed") {
+			n := Notice{Topic: "demo", Kind: kind, Project: "Portal", Provider: "codex", Title: "Fix login", Environment: "home", Thread: "one"}
+			for _, minimal := range []bool{false, true} {
+				n.Minimal = minimal
+				ms, err := format(n, lang)
+				if err != nil || len(ms) != 1 {
+					t.Fatal(kind, err)
+				}
+				want := map[string]string{"topic": "demo", "title": "t3pulse", "message": label(kind, lang)}
+				if !minimal {
+					want["title"] = "Portal · Codex"
+					want["message"] += " · Fix login"
+					want["click"] = "t3code://threads/home/one"
+				}
+				data, err := json.Marshal(ms[0])
+				var got map[string]string
+				if err != nil || json.Unmarshal(data, &got) != nil || !maps.Equal(got, want) {
+					t.Errorf("unexpected %s payload for %s, minimal=%t", kind, lang, minimal)
+				}
+			}
+		}
 	}
 }
 
@@ -108,6 +135,46 @@ func TestPublisher(t *testing.T) {
 			rejected := code == 400 || code == 413
 			if out.Reject != rejected || out.Retry != (!rejected && code >= 300) || out.Retry && out.After != time.Minute {
 				t.Fatal(out)
+			}
+		})
+	}
+}
+
+func TestNtfyResponseBounds(t *testing.T) {
+	for _, tc := range []struct {
+		name, suffix string
+		padding      bool
+		valid        bool
+	}{
+		{"newline", "\n", false, true},
+		{"second object", "{}", false, false},
+		{"junk", "x", false, false},
+		{"exact limit", "", true, true},
+		{"over limit", " ", true, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				body, limit := `{"id":"saved","topic":"demo"}`, 16<<10
+				if r.Method == http.MethodGet {
+					body, limit = `{"healthy":true}`, 4096
+				}
+				if tc.padding {
+					body += strings.Repeat(" ", limit-len(body))
+				}
+				w.Header().Set("Retry-After", "30")
+				fmt.Fprint(w, body+tc.suffix)
+			}))
+			defer srv.Close()
+			p := Publisher{origin: srv.URL, client: srv.Client()}
+			if err := p.Health(t.Context()); (err == nil) != tc.valid {
+				t.Errorf("health error = %v", err)
+			}
+			want := Outcome{}
+			if !tc.valid {
+				want = Outcome{Retry: true, After: 30 * time.Second}
+			}
+			if got := p.Publish(t.Context(), Notice{Kind: "test", Topic: "demo"}); got != want {
+				t.Errorf("publish = %+v, want %+v", got, want)
 			}
 		})
 	}
