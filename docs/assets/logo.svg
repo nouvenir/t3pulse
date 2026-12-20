@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 252 54" width="252" height="54" role="img">
+  <title>t3pulse</title>
+  <style>
+    svg { color: #141b23 }
+    .mark { color: #00836f }
+    @media (prefers-color-scheme: dark) {
+      svg { color: #f0f6fc }
+      .mark { color: #3ce0b1 }
+    }
+  </style>
+  <path class="mark" transform="scale(1.125)" fill="currentColor" d="M2 10a6 6 0 0 1 6-6h38v11H30l-3 5-6-12-4 8H2zm0 10h17.5l1.5-3 6 12 5.5-10H46v1a4 4 0 0 1-4 4H30v14a6 6 0 0 1-6 6h-6V24H2z"/>
+  <g transform="translate(68 0)" fill="none" stroke="currentColor" stroke-width="6.4" stroke-linejoin="round">
+    <path d="M9 6v24q0 8 10 6.5M1 15h18"/>
+    <path d="M25 7h19L32 19h3a9 9 0 1 1-9 12"/>
+    <path d="M55 12v37"/>
+    <ellipse cx="66" cy="25.5" rx="11" ry="11.8"/>
+    <path d="M109 12v27M91 12v15c0 14 18 13 18 0M120 4v35"/>
+    <path d="M148 19c-1-7-17-7-17 0 0 8 17 4 17 12 0 8-16 8-18 1"/>
+    <path d="M179 32c-6 10-22 6-22-6s16-17 21-7q1.4 2.5 1 6h-22"/>
+  </g>
+</svg>

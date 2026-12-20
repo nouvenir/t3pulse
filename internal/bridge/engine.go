@@ -201,6 +201,7 @@ func (s *State) apply(c Config, ch changes, threads snapshot, now time.Time) {
 		}
 	}
 	s.incident("gap", ch.gap, now)
+	s.discardMuted(c, now)
 }
 
 func (s *State) recoverRuns(ctx context.Context, src source, c Config, threads snapshot, now time.Time) error {
@@ -254,7 +255,7 @@ func (s *State) sync(ctx context.Context, src source, c Config, now time.Time, s
 		}
 	}
 	s.apply(c, ch, threads, now)
-	if s.DirectoryAt.IsZero() || now.Sub(s.DirectoryAt) >= 6*time.Hour {
+	if c.Routing.Directory && (s.DirectoryAt.IsZero() || now.Sub(s.DirectoryAt) >= 6*time.Hour) {
 		s.Pending["directory"] = Delivery{Kind: "directory", Created: now, Due: now}
 		s.DirectoryAt = now
 	}

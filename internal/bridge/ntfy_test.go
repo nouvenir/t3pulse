@@ -184,3 +184,54 @@ func TestLocalCache(t *testing.T) {
 	}
 	t.Log(n.Topic)
 }
+
+const singleConfig = manual + `version: 2
+routing: {strategy: single, allocation: random}
+ntfy: {anonymous: true, url: https://ntfy.sh}
+`
+
+func TestAnonymousPublisher(t *testing.T) {
+	t.Setenv("T3PULSE_NTFY_TOKEN", "")
+	c, err := config(singleConfig, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, value := range []string{"", "old-secret"} {
+		t.Setenv("T3PULSE_NTFY_TOKEN", value)
+		if _, err = NewPublisher(c); err == nil {
+			t.Fatal("accepted ambient token")
+		}
+	}
+	os.Unsetenv("T3PULSE_NTFY_TOKEN")
+	c.Ntfy.TokenFile = "/does-not-exist"
+	if _, err = NewPublisher(c); err == nil {
+		t.Fatal("accepted token file")
+	}
+	c.Ntfy.TokenFile = ""
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if len(r.Header.Values("Authorization")) != 0 {
+			t.Error("unexpected auth header")
+		}
+		if r.Method == "GET" {
+			fmt.Fprint(w, `{"healthy":true}`)
+			return
+		}
+		var msg message
+		if json.NewDecoder(r.Body).Decode(&msg) != nil || msg != (message{Topic: "abc", Title: "t3pulse", Body: "Question"}) {
+			t.Error("not minimal", msg)
+		}
+		fmt.Fprint(w, `{"id":"1","topic":"abc"}`)
+	}))
+	defer server.Close()
+	c.Ntfy.URL = server.URL
+	p, err := NewPublisher(c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = p.Health(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if got := p.Publish(t.Context(), Notice{Topic: "abc", Kind: "question", Project: "private", Provider: "codex", Title: "secret", Thread: "one", Environment: "home"}); got != (Outcome{}) {
+		t.Fatal(got)
+	}
+}

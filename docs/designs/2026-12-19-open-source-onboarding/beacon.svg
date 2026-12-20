@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="currentColor" role="img">
+  <title>t3pulse Beacon</title>
+  <desc>A lighthouse shining in both directions</desc>
+  <style>
+    svg { color: #ce4a13 }
+    @media (prefers-color-scheme: dark) { svg { color: #ff9660 } }
+  </style>
+  <path d="m2 10 12 4v4L2 22zM46 10l-12 4v4l12 4zM17 12l7-8 7 8zM18 15h12v5H18zM17 23h14l.8 5-17 7zM33 32l2 11H13l.5-3z"/>
+</svg>

@@ -61,7 +61,7 @@ func (c Config) managed(root string) (bool, error) {
 
 // Build the whole replacement off to the side so a bad last page cannot leak assignments.
 func (s *State) Reconcile(c Config, projects []t3.Project) error {
-	if c.Environment != s.Environment || c.Ntfy.Prefix != s.Prefix {
+	if c.Environment != s.Environment || c.Routing.Prefix != s.Prefix {
 		return ErrState
 	}
 	byID := make(map[string]t3.Project, len(projects))
@@ -72,7 +72,7 @@ func (s *State) Reconcile(c Config, projects []t3.Project) error {
 		byID[p.ID] = p
 	}
 	topics := maps.Clone(s.Topics)
-	used := map[string]bool{s.Prefix + "-projects": true, s.Prefix + "-system": true, s.Prefix + "-scratch": true}
+	used := map[string]bool{s.SingleTopic: true, s.Prefix + "-projects": true, s.Prefix + "-system": true, s.Prefix + "-scratch": true}
 	for _, topic := range topics {
 		used[topic] = true
 	}
@@ -94,13 +94,22 @@ func (s *State) Reconcile(c Config, projects []t3.Project) error {
 				return ErrScratch
 			}
 			scratch = id
-			topics[id] = s.Prefix + "-scratch"
+			if s.Strategy != "single" && (s.Allocation == "prefix" || s.Version == 1) {
+				topics[id] = s.Prefix + "-scratch"
+			}
 			if !c.Notifications.Scratch {
 				continue
 			}
 		} else if id == scratch {
 			return ErrScratch
-		} else if topics[id] == "" {
+		}
+		if s.Strategy != "single" && s.Allocation == "random" && topics[id] == "" {
+			topic := randomTopic()
+			if used[topic] {
+				return ErrProject
+			}
+			topics[id], used[topic] = topic, true
+		} else if s.Strategy != "single" && s.Allocation != "reserved" && topics[id] == "" {
 			topic, err := newTopic(s.Prefix, p.Title, id, used)
 			if err != nil {
 				return err
@@ -129,9 +138,33 @@ func (s *State) Rows() []Row {
 	}
 	slices.SortFunc(rows, func(a, b Row) int {
 		if a.Name == b.Name {
+			if a.Topic == b.Topic {
+				return strings.Compare(a.ID, b.ID)
+			}
 			return strings.Compare(a.Topic, b.Topic)
 		}
 		return strings.Compare(a.Name, b.Name)
 	})
 	return rows
+}
+
+func (s *State) TestTopic(c Config, topic string) (string, error) {
+	if s.RoutingPending(c) {
+		return "", ErrRestart
+	}
+	if s.Strategy == "single" {
+		if topic != "" {
+			return "", errors.New("single subscription configured, run t3pulse test without a topic")
+		}
+		return s.SingleTopic, nil
+	}
+	if s.Allocation == "prefix" && (topic == s.Prefix+"-system" || c.Routing.Directory && topic == s.Prefix+"-projects") {
+		return topic, nil
+	}
+	for id := range s.Active {
+		if topic != "" && s.Topics[id] == topic && (id != s.Scratch || c.Notifications.Scratch) {
+			return topic, nil
+		}
+	}
+	return "", errors.New("run t3pulse test TOPIC with an active topic from t3pulse projects")
 }

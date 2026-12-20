@@ -126,6 +126,9 @@ func format(n Notice, lang string) ([]message, error) {
 		return directory(n, lang), nil
 	}
 	m := message{Topic: n.Topic, Title: "t3pulse", Body: text}
+	if n.Minimal {
+		return []message{m}, nil
+	}
 	switch n.Kind {
 	case "approval", "question", "input", "completed", "failed":
 		m.Title = clean(n.Project, "Project", 180) + " · " + provider(n.Provider)

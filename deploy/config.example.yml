@@ -1,14 +1,23 @@
+# Reference for an existing protected prefix setup created by t3pulse init.
+version: 2
 t3:
   url: http://127.0.0.1:3773/mcp
   cli: /Users/example/.local/bin/t3
   baseDir: /Users/example/.t3
 ntfy:
   url: http://127.0.0.1:8080
-  topicPrefix: t3
+  anonymous: false
   tokenFile: /Users/example/.config/t3pulse/publisher.token
+routing:
+  strategy: per-project
+  allocation: prefix
+  topicPrefix: t3
+  directory: false
 notifications:
+  content: detailed
+  preference: all
   language: en
   completionDelay: 10s
   maxReplayAge: 5m
   includeSubagents: false
-  includeScratch: true
+  includeScratch: false

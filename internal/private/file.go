@@ -31,11 +31,41 @@ func Read(path string) ([]byte, error) {
 	return os.ReadFile(path)
 }
 
-func Write(path string, data []byte) error {
-	dir := filepath.Dir(path)
+func CheckWritable(dir string) error {
 	if err := Directory(dir); err != nil {
 		return err
 	}
+	f, err := os.CreateTemp(dir, ".check-*")
+	if err != nil {
+		return err
+	}
+	if err = f.Close(); err != nil {
+		return err
+	}
+	return os.Remove(f.Name())
+}
+
+func Create(path string, data []byte) error {
+	return write(path, data, os.Link)
+}
+
+func Write(path string, data []byte) error {
+	return write(path, data, os.Rename)
+}
+
+func write(path string, data []byte, commit func(string, string) error) error {
+	if err := Directory(filepath.Dir(path)); err != nil {
+		return err
+	}
+	return save(path, data, commit)
+}
+
+func CreateInSharedDir(path string, data []byte) error {
+	return save(path, data, os.Link)
+}
+
+func save(path string, data []byte, commit func(string, string) error) error {
+	dir := filepath.Dir(path)
 	f, err := os.CreateTemp(dir, ".save-*")
 	if err != nil {
 		return err
@@ -51,7 +81,7 @@ func Write(path string, data []byte) error {
 	if closeErr != nil {
 		return closeErr
 	}
-	if err = os.Rename(f.Name(), path); err != nil {
+	if err = commit(f.Name(), path); err != nil {
 		return err
 	}
 	d, err := os.Open(dir)

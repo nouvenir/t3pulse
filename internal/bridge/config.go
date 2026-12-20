@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"errors"
 	"io"
+	"net/url"
 	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"strconv"
 	"strings"
@@ -18,20 +20,33 @@ import (
 )
 
 type Config struct {
+	Version int `yaml:"version,omitempty"`
+	Routing struct {
+		SingleTopic string            `yaml:"singleTopic,omitempty"`
+		Assignments map[string]string `yaml:"assignments,omitempty"`
+		Strategy    string            `yaml:"strategy"`
+		Allocation  string            `yaml:"allocation"`
+		Prefix      string            `yaml:"topicPrefix"`
+		Directory   bool              `yaml:"directory"`
+	} `yaml:"routing"`
 	T3          t3.Config `yaml:"t3"`
-	Environment string    `yaml:"environment"`
-	ScratchRoot string    `yaml:"scratchRoot"`
+	Environment string    `yaml:"environment,omitempty"`
+	ScratchRoot string    `yaml:"scratchRoot,omitempty"`
 	Ntfy        struct {
-		URL       string `yaml:"url"`
-		Prefix    string `yaml:"topicPrefix"`
-		TokenFile string `yaml:"tokenFile"`
+		URL          string `yaml:"url"`
+		LegacyPrefix string `yaml:"topicPrefix,omitempty"`
+		Anonymous    bool   `yaml:"anonymous"`
+		TokenFile    string `yaml:"tokenFile,omitempty"`
 	} `yaml:"ntfy"`
 	Notifications struct {
-		Language  string        `yaml:"language"`
-		Delay     time.Duration `yaml:"completionDelay"`
-		Replay    time.Duration `yaml:"maxReplayAge"`
-		Subagents bool          `yaml:"includeSubagents"`
-		Scratch   bool          `yaml:"includeScratch"`
+		AllowPublicDetails bool          `yaml:"allowPublicDetails,omitempty"`
+		Content            string        `yaml:"content"`
+		Preference         string        `yaml:"preference"`
+		Language           string        `yaml:"language"`
+		Delay              time.Duration `yaml:"completionDelay"`
+		Replay             time.Duration `yaml:"maxReplayAge"`
+		Subagents          bool          `yaml:"includeSubagents"`
+		Scratch            bool          `yaml:"includeScratch"`
 	} `yaml:"notifications"`
 }
 
@@ -43,25 +58,111 @@ func ReadConfig(path string) (Config, error) {
 	if err != nil {
 		return Config{}, err
 	}
-	return parse(b, os.LookupEnv)
+	c, err := parse(b, os.LookupEnv)
+	if err == nil && c.Version != 2 {
+		return Config{}, errors.New("legacy configuration, stop serve and run t3pulse migrate")
+	}
+	return c, err
 }
 
-func parse(b []byte, lookup func(string) (string, bool)) (Config, error) {
-	var c Config
+func defaults(version int) Config {
+	c := Config{Version: version}
 	c.T3.URL = "http://127.0.0.1:3773/mcp"
 	c.Ntfy.URL = "http://127.0.0.1:8080"
-	c.Ntfy.Prefix = "t3"
+	c.Routing.Prefix = "t3"
 	n := &c.Notifications
-	n.Language, n.Delay, n.Replay, n.Scratch = "en", 10*time.Second, 5*time.Minute, true
+	n.Language, n.Delay, n.Replay, n.Scratch = "en", 10*time.Second, 5*time.Minute, version == 0
+	n.Preference = "all"
+	n.Content = "minimal"
+	return c
+}
+
+func InitialConfig(local t3.Config, origin string) Config {
+	c := defaults(2)
+	c.T3 = local
+	c.Ntfy.URL, c.Ntfy.Anonymous = origin, true
+	c.Routing.Strategy, c.Routing.Allocation = "single", "random"
+	return c
+}
+
+func (c Config) Encode() ([]byte, error) {
+	if c.T3.CLI != "" {
+		c.Environment, c.ScratchRoot = "", ""
+	}
+	b, err := yaml.Marshal(c)
+	if err != nil {
+		return nil, ErrConfig
+	}
+	effective, err := parse(b, os.LookupEnv)
+	if err != nil {
+		return nil, err
+	}
+	if effective.T3.CLI != "" {
+		effective.ScratchRoot = ""
+	}
+	if !reflect.DeepEqual(effective, c) {
+		return nil, errors.New("configuration conflicts with T3PULSE environment overrides")
+	}
+	return b, nil
+}
+
+func decodeConfig(b []byte) (Config, error) {
+	var header struct {
+		Version       int
+		Routing       yaml.Node
+		Ntfy          struct{ Anonymous yaml.Node }
+		Notifications struct{ Content, Preference, AllowPublicDetails yaml.Node }
+	}
+	if yaml.Unmarshal(b, &header) != nil || header.Version != 0 && header.Version != 2 {
+		return Config{}, ErrConfig
+	}
+	c := defaults(header.Version)
+	n := &c.Notifications
 	d := yaml.NewDecoder(bytes.NewReader(b))
 	d.KnownFields(true)
 	if d.Decode(&c) != nil || d.Decode(new(any)) != io.EOF {
 		return Config{}, ErrConfig
 	}
+	if c.Version == 0 {
+		if header.Routing.Kind != 0 || header.Ntfy.Anonymous.Kind != 0 || header.Notifications.Content.Kind != 0 || header.Notifications.Preference.Kind != 0 || header.Notifications.AllowPublicDetails.Kind != 0 {
+			return Config{}, ErrConfig
+		}
+		if c.Ntfy.LegacyPrefix != "" {
+			c.Routing.Prefix = c.Ntfy.LegacyPrefix
+		}
+		c.Routing.Strategy, c.Routing.Allocation, c.Routing.Directory = "per-project", "prefix", true
+		n.Content = "detailed"
+		c.Ntfy.LegacyPrefix = ""
+	} else if c.Ntfy.LegacyPrefix != "" {
+		return Config{}, ErrConfig
+	}
+	if c.Version == 2 && c.Routing.Allocation != "random" && header.Notifications.Content.Kind == 0 {
+		n.Content = "detailed"
+	}
+	return c, nil
+}
+
+func (c Config) Hosted() bool { return hostedOrigin(c.Ntfy.URL) }
+
+func hostedOrigin(origin string) bool {
+	u, err := url.Parse(origin)
+	return err == nil && strings.EqualFold(strings.TrimRight(u.Hostname(), "."), "ntfy.sh")
+}
+
+func parse(b []byte, lookup func(string) (string, bool)) (Config, error) {
+	c, err := decodeConfig(b)
+	if err != nil {
+		return Config{}, err
+	}
+	n := &c.Notifications
+	c.Ntfy.TokenFile, err = c.credentialFile(lookup)
+	if err != nil {
+		return Config{}, err
+	}
 	for name, field := range map[string]any{
 		"T3_URL": &c.T3.URL, "T3_CLI": &c.T3.CLI, "T3_BASE_DIR": &c.T3.BaseDir,
 		"ENVIRONMENT": &c.Environment, "SCRATCH_ROOT": &c.ScratchRoot,
-		"NTFY_URL": &c.Ntfy.URL, "TOPIC_PREFIX": &c.Ntfy.Prefix, "NTFY_TOKEN_FILE": &c.Ntfy.TokenFile,
+		"NTFY_URL": &c.Ntfy.URL, "TOPIC_PREFIX": &c.Routing.Prefix,
 		"LANGUAGE": &n.Language, "COMPLETION_DELAY": &n.Delay, "MAX_REPLAY_AGE": &n.Replay,
 		"INCLUDE_SCRATCH": &n.Scratch, "INCLUDE_SUBAGENTS": &n.Subagents,
 	} {
@@ -88,7 +189,12 @@ func parse(b []byte, lookup func(string) (string, bool)) (Config, error) {
 	if _, err := t3.Origin(c.Ntfy.URL, ""); err != nil {
 		return Config{}, err
 	}
-	if !prefixPattern.MatchString(c.Ntfy.Prefix) || c.Ntfy.TokenFile != "" && !filepath.IsAbs(c.Ntfy.TokenFile) {
+	if c.Version == 2 {
+		if err := c.validateRouting(); err != nil {
+			return Config{}, err
+		}
+	}
+	if !prefixPattern.MatchString(c.Routing.Prefix) || c.Ntfy.TokenFile != "" && !filepath.IsAbs(c.Ntfy.TokenFile) {
 		return Config{}, ErrConfig
 	}
 	if n.Language != "en" && n.Language != "zh" || n.Delay < 0 || n.Replay <= n.Delay || n.Replay > 24*time.Hour {
@@ -112,10 +218,32 @@ func parse(b []byte, lookup func(string) (string, bool)) (Config, error) {
 	return c, nil
 }
 
+var errAnonymous = errors.New("anonymous setup conflicts with credentials. Unset T3PULSE_NTFY_TOKEN and T3PULSE_NTFY_TOKEN_FILE and remove ntfy.tokenFile")
+
+func (c Config) credentialFile(lookup func(string) (string, bool)) (string, error) {
+	file := c.Ntfy.TokenFile
+	_, bearer := lookup("T3PULSE_NTFY_TOKEN")
+	override, set := lookup("T3PULSE_NTFY_TOKEN_FILE")
+	if c.Ntfy.Anonymous && (bearer || set || file != "") {
+		return "", errAnonymous
+	}
+	if bearer && (file != "" || set) || set && file != "" && override != file {
+		return "", errors.New("conflicting ntfy credentials. Keep one source: ntfy.tokenFile, T3PULSE_NTFY_TOKEN_FILE or T3PULSE_NTFY_TOKEN (previously took priority)")
+	}
+	if set {
+		return override, nil
+	}
+	return file, nil
+}
+
 func (c Config) Token() (string, error) {
-	token, ok := os.LookupEnv("T3PULSE_NTFY_TOKEN")
-	if !ok && c.Ntfy.TokenFile != "" {
-		b, err := private.Read(c.Ntfy.TokenFile)
+	file, err := c.credentialFile(os.LookupEnv)
+	if err != nil || c.Ntfy.Anonymous {
+		return "", err
+	}
+	token := os.Getenv("T3PULSE_NTFY_TOKEN")
+	if file != "" {
+		b, err := private.Read(file)
 		if err != nil {
 			return "", err
 		}

@@ -336,3 +336,46 @@ func TestLiveService(t *testing.T) {
 		t.Fatal("no durable baseline", err)
 	}
 }
+
+func TestSingleSubscription(t *testing.T) {
+	_, _, dir, src := scenario(t)
+	c, err := config(singleConfig, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ReadState(dir, c); !errors.Is(err, ErrState) {
+		t.Fatal("missing state must not rotate the subscription", err)
+	}
+	s := NewState(c)
+	topic := s.SingleTopic
+	if len(topic) < 32 || !topicPattern.MatchString(topic) || topic == NewState(c).SingleTopic {
+		t.Fatal("bad random topic")
+	}
+	src.projects = append(src.projects, t3.Project{ID: "scratch", WorkspaceRoot: c.ScratchRoot})
+	src.threads = append(src.threads, t3.Thread{ProjectID: "scratch", ThreadID: "three", WaitingForInput: true}, t3.Thread{ProjectID: "a", ThreadID: "four", WaitingForInput: true, RelationshipToParent: "subagent"})
+	rows, err := s.sync(t.Context(), src, c, now, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(s.Topics) != 0 || len(s.Pending) != 1 || !s.DirectoryAt.IsZero() || s.Pending[waitPrefix("two")].Kind != "input" {
+		t.Fatal(s)
+	}
+	s.Pending["directory"] = Delivery{Kind: "directory"}
+	s.incident("offline", true, now)
+	got := collect(t, c, s, dir, rows, now, Outcome{})
+	if len(got) != 2 || got[0].Topic != topic || got[1].Topic != topic || got[0].Kind != "offline" || got[1].Kind != "input" {
+		t.Fatal(got)
+	}
+	s, err = ReadState(dir, c)
+	if err != nil || s.SingleTopic != topic {
+		t.Fatal(s, err)
+	}
+	rows, err = s.sync(t.Context(), src, c, now, true)
+	if err != nil || len(collect(t, c, s, dir, rows, now, Outcome{})) != 0 {
+		t.Fatal("replayed after restart", err)
+	}
+	c.Ntfy.URL = "https://different.example"
+	if _, err = ReadState(dir, c); !errors.Is(err, ErrDestination) {
+		t.Fatal("destination mismatch accepted")
+	}
+}

@@ -16,11 +16,19 @@ archives:
     files:
       - LICENSE
       - README.md
-      - deploy/launchd/*
-      - deploy/systemd/*
+      - GLOSSARY.md
+      - docs/assets/logo.svg
+      - docs/assets/pulse.svg
+      - docs/assets/wordmark.svg
+      - docs/installation.md
+      - docs/agent-setup.md
+      - docs/upgrade.md
+      - docs/configuration.md
+      - deploy/launchd/local.t3pulse.plist
+      - deploy/systemd/t3pulse.service
       - deploy/ntfy/compose.yml
       - deploy/ntfy/server.example.yml
-      - deploy/homebrew/*
+      - deploy/homebrew/t3pulse.rb.in
       - deploy/config.example.yml
       - docs/deployment.md
       - docs/acceptance.md

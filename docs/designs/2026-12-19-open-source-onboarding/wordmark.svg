@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 184 54" width="184" height="54" role="img">
+  <title>t3pulse</title>
+  <style>
+    svg { color: #141b23 }
+    @media (prefers-color-scheme: dark) {
+      svg { color: #f0f6fc }
+    }
+  </style>
+  <g fill="none" stroke="currentColor" stroke-width="6.4" stroke-linejoin="round">
+    <path d="M9 6v24q0 8 10 6.5M1 15h18"/>
+    <path d="M25 7h19L32 19h3a9 9 0 1 1-9 12"/>
+    <path d="M55 12v37"/>
+    <ellipse cx="66" cy="25.5" rx="11" ry="11.8"/>
+    <path d="M109 12v27M91 12v15c0 14 18 13 18 0M120 4v35"/>
+    <path d="M148 19c-1-7-17-7-17 0 0 8 17 4 17 12 0 8-16 8-18 1"/>
+    <path d="M179 32c-6 10-22 6-22-6s16-17 21-7q1.4 2.5 1 6h-22"/>
+  </g>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img">
+  <title>t3pulse</title>
+  <style>
+    svg { color: #00836f }
+    @media (prefers-color-scheme: dark) {
+      svg { color: #3ce0b1 }
+    }
+  </style>
+  <path fill="currentColor" d="M2 10a6 6 0 0 1 6-6h38v11H30l-3 5-6-12-4 8H2zm0 10h17.5l1.5-3 6 12 5.5-10H46v1a4 4 0 0 1-4 4H30v14a6 6 0 0 1-6 6h-6V24H2z"/>
+</svg>

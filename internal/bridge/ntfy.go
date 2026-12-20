@@ -14,6 +14,7 @@ import (
 )
 
 type Publisher struct {
+	minimal             bool
 	origin, token, lang string
 	client              *http.Client
 }
@@ -27,7 +28,7 @@ func NewPublisher(c Config) (*Publisher, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Publisher{origin: origin, token: token, lang: c.Notifications.Language, client: &http.Client{Timeout: 8 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}, nil
+	return &Publisher{minimal: c.Notifications.Content == "minimal", origin: origin, token: token, lang: c.Notifications.Language, client: &http.Client{Timeout: 8 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}, nil
 }
 
 var errNtfy = errors.New("ntfy unavailable or unauthorized")
@@ -37,7 +38,9 @@ func (p *Publisher) request(ctx context.Context, method, path string, data []byt
 	if err != nil {
 		return nil, errNtfy
 	}
-	req.Header.Set("Authorization", "Bearer "+p.token)
+	if p.token != "" {
+		req.Header.Set("Authorization", "Bearer "+p.token)
+	}
 	if data != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
@@ -92,6 +95,7 @@ func (p *Publisher) send(ctx context.Context, m message) Outcome {
 }
 
 func (p *Publisher) Publish(ctx context.Context, n Notice) Outcome {
+	n.Minimal = p.minimal
 	messages, err := format(n, p.lang)
 	if err != nil {
 		return Outcome{Reject: true}

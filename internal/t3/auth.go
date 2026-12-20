@@ -50,14 +50,25 @@ func (c Config) Validate() error {
 	return nil
 }
 
-func (c Config) localID() (string, error) {
-	root := filepath.Join(c.BaseDir, "userdata")
-	b, err := os.ReadFile(filepath.Join(root, "server-runtime.json"))
+func Discover(cli, base string) (Config, error) {
+	b, err := os.ReadFile(filepath.Join(base, "userdata", "server-runtime.json"))
 	var rt struct{ Origin string }
-	if err != nil || json.Unmarshal(b, &rt) != nil || rt.Origin+"/mcp" != c.URL {
+	if err != nil || json.Unmarshal(b, &rt) != nil {
+		return Config{}, ErrLocal
+	}
+	c := Config{CLI: cli, BaseDir: base, URL: rt.Origin + "/mcp"}
+	if c.Validate() != nil {
+		return Config{}, ErrLocal
+	}
+	return c, nil
+}
+
+func (c Config) LocalID() (string, error) {
+	local, err := Discover(c.CLI, c.BaseDir)
+	if err != nil || local.URL != c.URL {
 		return "", ErrLocal
 	}
-	b, err = os.ReadFile(filepath.Join(root, "environment-id"))
+	b, err := os.ReadFile(filepath.Join(c.BaseDir, "userdata", "environment-id"))
 	id := strings.TrimSpace(string(b))
 	if err != nil || !ValidID(id) {
 		return "", ErrLocal
@@ -85,15 +96,31 @@ func (s Session) Save(path string) error {
 	return private.Write(path, b)
 }
 
+func (c Config) cliEnv(path string) []string {
+	return []string{"HOME=" + os.Getenv("HOME"), "PATH=" + path, "T3CODE_HOME=" + c.BaseDir, "DO_NOT_TRACK=1", "T3CODE_TELEMETRY_ENABLED=false"}
+}
+
+func (c Config) CheckRuntime(ctx context.Context, path string) error {
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, c.CLI, "--version")
+	cmd.WaitDelay = time.Second
+	cmd.Env = c.cliEnv(path)
+	if cmd.Run() != nil {
+		return errors.New("T3 CLI runtime unavailable. Put it beside the CLI or use a wrapper with absolute paths")
+	}
+	return nil
+}
+
 func (c Config) pair(ctx context.Context, env string) (string, error) {
-	if id, err := c.localID(); err != nil || id != env {
+	if id, err := c.LocalID(); err != nil || id != env {
 		return "", ErrLocal
 	}
 	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, c.CLI, "auth", "pairing", "create", "--scope", Scope, "--json", "--base-dir", c.BaseDir)
 	cmd.WaitDelay = time.Second
-	cmd.Env = []string{"HOME=" + os.Getenv("HOME"), "PATH=" + os.Getenv("PATH"), "T3CODE_HOME=" + c.BaseDir, "DO_NOT_TRACK=1", "T3CODE_TELEMETRY_ENABLED=false"}
+	cmd.Env = c.cliEnv(os.Getenv("PATH"))
 	b, err := cmd.Output()
 	if err != nil {
 		return "", ErrLocal
@@ -126,7 +153,7 @@ func (c Config) Login(ctx context.Context, open OpenURL) (Session, error) {
 	var env string
 	if c.CLI != "" {
 		var err error
-		env, err = c.localID()
+		env, err = c.LocalID()
 		if err != nil {
 			return Session{}, err
 		}

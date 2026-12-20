@@ -133,6 +133,14 @@ func (v *service) cycle(ctx context.Context, now time.Time) error {
 		if err != nil {
 			next = beforeScan
 		}
+		if err == nil && next.Strategy == "per-project" && next.Allocation == "reserved" && (v.scan.IsZero() || !maps.Equal(prev.Active, next.Active)) {
+			for id := range next.Active {
+				if next.Topics[id] == "" {
+					v.report("some projects have no reserved topic. Run t3pulse projects")
+					break
+				}
+			}
+		}
 		if err == nil && scan {
 			v.scan = now.Add(time.Minute)
 		}
@@ -171,6 +179,9 @@ func Serve(ctx context.Context, c Config, dir string, publish Publish, report fu
 	}
 	s, err := ReadState(dir, c)
 	if err != nil {
+		return err
+	}
+	if err = s.activate(c, dir); err != nil {
 		return err
 	}
 	v := service{cfg: c, dir: dir, session: session, state: s, publish: publish, report: report}

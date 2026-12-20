@@ -11,6 +11,7 @@ import (
 )
 
 type Notice struct {
+	Minimal                                                    bool
 	Kind, Topic, Project, Provider, Title, Environment, Thread string
 	Rows                                                       []Row
 	Created                                                    time.Time
@@ -30,9 +31,20 @@ func backoff(attempt int) time.Duration {
 }
 
 func (s *State) notice(c Config, d Delivery, t t3.Thread, now time.Time) (Notice, bool) {
+	strategy := s.strategyFor(d)
 	n := Notice{Kind: d.Kind, Created: d.Created}
 	if d.Thread == "" {
+		if strategy == "single" {
+			n.Topic = s.SingleTopic
+			return n, d.Kind != "directory"
+		}
+		if s.Version == 2 && s.Allocation != "prefix" {
+			return Notice{}, false
+		}
 		if d.Kind == "directory" {
+			if !c.Routing.Directory {
+				return Notice{}, false
+			}
 			n.Topic = s.Prefix + "-projects"
 			n.Rows = s.Rows()
 		} else {
@@ -60,6 +72,12 @@ func (s *State) notice(c Config, d Delivery, t t3.Thread, now time.Time) (Notice
 		return Notice{}, false
 	}
 	n.Topic = s.Topics[d.Project]
+	if strategy == "single" {
+		n.Topic = s.SingleTopic
+	}
+	if n.Topic == "" {
+		return Notice{}, false
+	}
 	n.Project = s.Active[d.Project]
 	n.Provider, n.Title = t.ProviderInstanceID, t.Title
 	if env := t.Environment(); env == s.Environment {
@@ -69,6 +87,11 @@ func (s *State) notice(c Config, d Delivery, t t3.Thread, now time.Time) (Notice
 }
 
 func (s *State) dispatch(ctx context.Context, c Config, dir string, threads snapshot, now time.Time, publish Publish, report func(string)) error {
+	if s.discardMuted(c, now) {
+		if err := s.Save(dir); err != nil {
+			return err
+		}
+	}
 	start := time.Now()
 	for _, k := range slices.Sorted(maps.Keys(s.Pending)) {
 		if time.Since(start) > 3*time.Second {
@@ -83,6 +106,11 @@ func (s *State) dispatch(ctx context.Context, c Config, dir string, threads snap
 		}
 		n, ok := s.notice(c, d, threads[d.Thread], now)
 		if !ok {
+			if d.Thread == "" && d.Kind != "directory" {
+				if text := label(d.Kind, c.Notifications.Language); text != "" {
+					report(text)
+				}
+			}
 			delete(s.Pending, k)
 			if err := s.Save(dir); err != nil {
 				return err

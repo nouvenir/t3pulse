@@ -1,5 +1,5 @@
 class T3pulse < Formula
-  desc "Forward read-only T3 Code events to project topics in ntfy"
+  desc "Send T3 Code alerts to your phone with ntfy"
   homepage "@HOMEPAGE@"
   url "@SOURCE_ARCHIVE@"
   version "@VERSION@"
