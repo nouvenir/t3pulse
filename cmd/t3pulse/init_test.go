@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -12,6 +13,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"t3pulse/internal/bridge"
 	"t3pulse/internal/t3"
@@ -21,6 +23,7 @@ type installation struct {
 	path, dir, origin string
 	requests          atomic.Int32
 	offline           atomic.Bool
+	tokenIssued       atomic.Bool
 	published         chan string
 }
 
@@ -64,8 +67,13 @@ func localInstall(t *testing.T) *installation {
 			a := body.Authorization
 			fmt.Fprintf(w, `{"redirectTo":"%s?code=ok&state=%s&iss=%s"}`, a["redirect_uri"], a["state"], url.QueryEscape("http://"+r.Host))
 		case "/oauth/mcp/token":
+			i.tokenIssued.Store(true)
 			fmt.Fprint(w, `{"access_token":"session-secret","scope":"orchestration:read","expires_in":900000}`)
 		case "/mcp":
+			if i.tokenIssued.Load() && r.Header.Get("Authorization") == "Bearer old-session" {
+				w.WriteHeader(http.StatusUnauthorized)
+				return
+			}
 			if i.offline.Load() {
 				w.WriteHeader(503)
 				return
@@ -156,6 +164,20 @@ func TestFreshInstall(t *testing.T) {
 	}
 	if before != i.requests.Load() {
 		t.Fatal("network access with incompatible settings")
+	}
+}
+
+func TestRenewRefusesRevocationDuringExchange(t *testing.T) {
+	i := localInstall(t)
+	home := os.Getenv("HOME")
+	cfg, err := t3.Discover(filepath.Join(home, "t3"), filepath.Join(home, ".t3"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := t3.Session{URL: cfg.URL, Token: "old-session", Scope: t3.Scope, Environment: "home", Expires: time.Now().Add(time.Hour)}
+	_, err = cfg.Renew(t.Context(), old)
+	if !i.tokenIssued.Load() || !errors.Is(err, t3.ErrAuth) {
+		t.Fatalf("expected renewal to fail after the old grant was revoked, got %v", err)
 	}
 }
 

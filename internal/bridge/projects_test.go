@@ -131,9 +131,13 @@ func TestManagedScratch(t *testing.T) {
 			t.Fatal(s.Rows())
 		}
 	}
+	topics, active := maps.Clone(s.Topics), maps.Clone(s.Active)
 	real.ID = "replacement"
-	if !errors.Is(s.Reconcile(c, []t3.Project{real}), ErrScratch) {
+	if !errors.Is(s.Reconcile(c, []t3.Project{project("new", "Portal"), real}), ErrScratch) {
 		t.Fatal("Scratch identity drift")
+	}
+	if !maps.Equal(s.Topics, topics) || !maps.Equal(s.Active, active) {
+		t.Fatal("Scratch conflict changed topic assignments or active projects")
 	}
 }
 

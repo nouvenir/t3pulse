@@ -105,4 +105,9 @@ Use a private `ntfy.tokenFile`. A migrated setup without that field can use eith
 
 ## Recovery after downtime
 
-On first start t3pulse checks pending requests and skips old run results. After an outage it checks current waits and recent run results within the replay window. Gaps in event history can lose intermediate transitions. Network and authorization failures retry with backoff. A crash after acceptance but before saving the acknowledgement can cause a duplicate. See [troubleshooting](deployment.md#troubleshooting).
+On first start t3pulse checks pending requests and skips old run results. After an outage it checks current waits and recent run results within the replay window. Gaps in event history can lose intermediate transitions.
+
+- If T3 is unreachable, t3pulse keeps trying to reconnect. If T3 access expires or is revoked, `serve` exits. Run [`t3pulse login`](deployment.md#renew-t3-access) and restart forwarding.
+- If ntfy is unreachable or rejects the publisher's credentials, t3pulse retries with backoff while the alert is still relevant. Check the [publisher credentials](#publisher-credentials) if ntfy keeps returning `401` or `403`.
+
+A crash after ntfy accepts a message but before t3pulse saves the acknowledgement can cause a duplicate. See [troubleshooting](deployment.md#troubleshooting).

@@ -1,6 +1,8 @@
 # t3pulse
 
-Design for review · 2026-12-19 · [Implementation plan](plan.md)
+Original self-hosted design · 2026-12-19 · [Implementation plan](plan.md)
+
+The [onboarding design](../2026-12-19-open-source-onboarding/spec.md#choose-what-to-subscribe-to) supersedes the setup and routing defaults below.
 
 Two people share one T3 Code instance. Each wants alerts for a different set of projects, even when both use the same directories. Each person subscribes to the projects they want in ntfy. Adding a project requires no server configuration.
 

@@ -5,6 +5,7 @@
 *.token
 session.json
 state.json
+*.v1.bak
 writer.lock
 /deploy/ntfy/server.yml
 /docs/designs/**/review-log.md
