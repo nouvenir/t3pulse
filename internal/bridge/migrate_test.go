@@ -189,7 +189,6 @@ func TestInterruptedMigration(t *testing.T) {
 	if err := Migrate(path, dir, approve); err != nil {
 		t.Fatal(err)
 	}
-	// Recreate the durable boundary between the state and config renames.
 	mustWrite(t, path, readBytes(t, path+".v1.bak"))
 	if _, err := ReadConfig(path); err == nil {
 		t.Fatal("accepted mixed state")

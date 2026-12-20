@@ -174,7 +174,6 @@ func (c Config) Renew(ctx context.Context, s Session) (Session, error) {
 	if err != nil {
 		return Session{}, err
 	}
-	// Revocation may have raced with the local CLI.
 	if err = s.Check(ctx); err != nil {
 		return Session{}, err
 	}

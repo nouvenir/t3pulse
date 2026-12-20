@@ -113,7 +113,6 @@ func (v *service) connection(now time.Time, err error) {
 
 func (v *service) cycle(ctx context.Context, now time.Time) error {
 	prev := *v.state
-	// Keep the last durable snapshot for write elision on idle polls.
 	next := prev
 	next.Pending = maps.Clone(prev.Pending)
 	next.Seen = maps.Clone(prev.Seen)

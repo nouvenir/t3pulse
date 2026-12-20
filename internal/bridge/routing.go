@@ -113,7 +113,6 @@ func (s *State) activate(c Config, dir string) error {
 		s.Strategy = c.Routing.Strategy
 		s.DirectoryAt = time.Time{}
 		if s.Strategy == "per-project" && s.Allocation != "reserved" {
-			// The first scan will populate active projects and assign missing topics together.
 			s.Active = map[string]string{}
 		}
 	}

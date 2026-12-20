@@ -1,4 +1,3 @@
-# Reference for an existing protected prefix setup created by t3pulse init.
 version: 2
 t3:
   url: http://127.0.0.1:3773/mcp

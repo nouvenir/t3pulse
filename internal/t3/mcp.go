@@ -25,7 +25,6 @@ var idPattern = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9_:.-]{0,511}$`)
 func ValidID(id string) bool { return idPattern.MatchString(id) }
 
 func ValidThreadID(id string) bool {
-	// Delegated IDs embed escaped command IDs. Keep the original bytes for lookups and links.
 	return len(id) <= 512 && ValidID(strings.ReplaceAll(id, "%3A", ":"))
 }
 
@@ -212,7 +211,6 @@ func (s Session) Poll(ctx context.Context, name, cursor string) (Batch, error) {
 	return b, nil
 }
 
-// Push wakes the reader. Only poll supplies an atomic event batch and resume cursor.
 func (s Session) Watch(ctx context.Context, name, cursor string, wake func()) error {
 	body, h, err := s.rpc("events/stream", name, args{}, cursor)
 	if err != nil {

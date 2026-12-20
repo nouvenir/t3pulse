@@ -91,7 +91,6 @@ func directory(n Notice, lang string) []message {
 	var part string
 	for _, row := range n.Rows {
 		line := row.Label(lang) + " · " + row.Topic
-		// Bound escaped size too, including titles full of ampersands or quotes.
 		encoded, _ := json.Marshal(part + "\n" + line)
 		if len(part)+1+len(line) > 3000 || len(encoded) > 7000 {
 			parts = append(parts, part)

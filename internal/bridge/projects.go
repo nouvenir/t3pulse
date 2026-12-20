@@ -59,7 +59,6 @@ func (c Config) managed(root string) (bool, error) {
 	return resolved == c.ScratchRoot, nil
 }
 
-// Reconcile leaves topic assignments unchanged even if the last project conflicts with Scratch.
 func (s *State) Reconcile(c Config, projects []t3.Project) error {
 	if c.Environment != s.Environment || c.Routing.Prefix != s.Prefix {
 		return ErrState
