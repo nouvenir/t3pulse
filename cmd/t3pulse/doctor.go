@@ -84,3 +84,33 @@ func (d *diagnostics) check(ctx context.Context, out io.Writer, session t3.Sessi
 	}
 	return nil
 }
+
+func directoryAdvice(out io.Writer, c bridge.Config) {
+	if !c.Routing.Directory {
+		return
+	}
+	if c.SubscriptionURL() == "" {
+		fmt.Fprintln(out, "Warning: Android directory disabled.\nSet ntfy.subscriptionUrl to the HTTPS\norigin your phones use for ntfy.")
+	} else {
+		fmt.Fprintln(out, "Protect both project directories,\nincluding the Android directory.")
+	}
+}
+
+func reportDirectory(out io.Writer, c bridge.Config) {
+	if !c.Routing.Directory {
+		fmt.Fprintln(out, "Project directories disabled.")
+		return
+	}
+	fmt.Fprintln(out, "Publish URL:", c.Ntfy.URL)
+	origin := c.SubscriptionURL()
+	if origin == "" {
+		fmt.Fprintln(out, "Subscription URL: unavailable")
+		directoryAdvice(out, c)
+		return
+	}
+	source := "inherited"
+	if c.Ntfy.SubscriptionURL != "" {
+		source = "explicit"
+	}
+	fmt.Fprintf(out, "Subscription URL: %s (%s)\nAndroid directory enabled.\n", origin, source)
+}

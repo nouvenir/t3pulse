@@ -39,13 +39,24 @@ Set `routing.strategy` to `single` (default) or `per-project`. Both work with al
 
 **Per project** requires a running bridge to discover projects. Start forwarding, run `t3pulse projects` in another terminal, subscribe to a listed topic and run `t3pulse test TOPIC` with that name. Mind shell history on public topics. Each project keeps its topic through renames and restarts. A new project with the same title gets a different identity.
 
-With `prefix`, subscribe to `t3-system` for operator alerts. Set `routing.directory: true` or use `--directory` during setup to publish a low-priority list on `t3-projects`. Protect the whole list. It reveals project names and topics even with minimal alerts. It refreshes on changes and every six hours. Read all parts with the same timestamp. The examples use `routing.topicPrefix: t3`. Keep the prefix consistent with your access rules.
+With `prefix`, subscribe to `t3-system` for operator alerts. Set `routing.directory: true` or pass `--directory` at setup to publish project directories. The examples use `routing.topicPrefix: t3`. Protect both directory topics before starting the bridge. They reveal all active project names and topics even with minimal alerts.
 
-**Add a project from your phone**
+**Choose one directory on each phone**
 
-1. In ntfy, subscribe to `t3-projects` on your private server. Open the latest **Projects** message.
-2. Find your project. For a line like `Portal · t3-portal-a3f2`, copy just `t3-portal-a3f2`.
-3. Add that topic as a separate subscription on the same server. Keep the directory subscription to discover new projects.
+- **iPhone or manual setup.** Subscribe to `t3-projects`. Find the latest message titled with the project name. Copy its entire body, for example `t3-portal-a3f2`, and paste it as a new topic on the same server.
+- **Android.** Subscribe to `t3-projects-android` and tap **Subscribe** under a project. The [ntfy link](https://docs.ntfy.sh/subscribe/phone/#ntfy-links) opens the topic and names a new subscription after the project. You can also copy the body. Existing subscriptions keep their display names.
+
+The bridge publishes to `ntfy.url`. For Android links it uses the same origin if it is a non-loopback HTTPS address. If your phones use a different address for the same ntfy server, set `ntfy.subscriptionUrl` or pass `--subscription-url` to `init`. Use an HTTPS origin without a path, trailing slash, credentials, query or fragment. For example, when a tunnel forwards to the local server, keep the existing credentials and set these two fields under `ntfy`:
+
+```yaml
+ntfy:
+  url: http://127.0.0.1:8080
+  subscriptionUrl: https://notify.example.com
+```
+
+An invalid override stops startup. Without a usable phone address, the plain directory continues and the Android directory stays disabled. Run `t3pulse doctor` privately to check the chosen address and its source. The bridge cannot check phone reachability. The JSON report omits addresses.
+
+Each directory publishes one minimum-priority message per active project on first use and every 24 hours after the previous full pass finishes. New, restored and renamed projects appear on discovery without resetting that clock. Archived projects stop appearing in new messages. History can contain duplicates and stale entries. Use `t3pulse projects` to check the current list.
 
 To check thread links, tap a detailed alert for a real thread on a phone paired with the T3 environment. Directory messages and `t3pulse test` alerts have no thread link.
 

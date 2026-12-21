@@ -67,7 +67,7 @@ func TestDelegatedThreadID(t *testing.T) {
 		t.Fatal("subagent should stay silent")
 	}
 	msgs, err := format(Notice{Topic: "t3-demo-1234", Kind: "input", Thread: id, Environment: "home"}, "en")
-	if err != nil || len(msgs) != 1 || msgs[0].Click != "t3code://threads/"+path {
+	if err != nil || msgs.Click != "t3code://threads/"+path {
 		t.Fatal("incorrect delegated thread link", err)
 	}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

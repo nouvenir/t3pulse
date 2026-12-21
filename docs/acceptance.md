@@ -17,7 +17,7 @@ For the protected prefix tests, enable per-project routing and the directory. Us
 2. Verify anonymous read and publish fail. Confirm the publisher can write but cannot read. Both phone accounts should read project topics and be denied writes. Only the operator should read the system topic.
 3. Add two projects and a shared one. Check the current directory within a minute. Rename one project and check that the exact topic stays unchanged. Restart the service with the same data directory.
 4. Test a question, approval, failure, completion, cancellation and child run. A completion waits 10 seconds. Start another run during that window and confirm the previous success stays silent. With the service offline, answer an outstanding question. It should stay silent on reconnect.
-5. Verify lock-screen content is acceptable. Never use real secrets as test input. Confirm an archived project disappears and that shared Scratch alerts reach only its subscribers.
+5. Verify lock-screen content is acceptable. Never use real secrets as test input. Confirm an archived project is absent from the next full refresh and that shared Scratch alerts reach only its subscribers.
 
 ## Owner device checks
 
@@ -27,7 +27,7 @@ The shared-server tests below assume the sample protected prefix, directory and 
 
 | Check | Expected result |
 | --- | --- |
-| iOS and Android subscriptions | Subscribe to the private server's `t3-projects` manually. Enter distinct project topics on each phone and one shared topic on both. Only selected alerts appear in ntfy. |
+| iOS and Android subscriptions | On iPhone, copy a message from `t3-projects` and verify only the topic is copied and no action appears. On Android, tap **Subscribe** in `t3-projects-android`. Verify the new subscription uses the project name and correct server. Repeat with a non-default HTTPS port and a Unicode project name. Verify only selected alerts arrive. |
 | Home Wi-Fi, Tailscale off | Lock both phones. Verify title, body and delivery time for a real pending question. If using split DNS, check the HTTPS certificate and LAN resolution. |
 | Cellular, Tailscale off | Repeat with both screens locked. Verify ntfy can fetch the full text through the tunnel without a browser challenge. Keep T3 Connect off. |
 | Thread links | On LAN, tap and verify the exact environment and thread. Repeat on cellular before and after restoring Tailscale. Include an MCP-created thread whose ID contains a colon. Record unsupported links or an unavailable host. |

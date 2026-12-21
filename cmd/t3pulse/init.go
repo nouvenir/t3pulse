@@ -23,6 +23,8 @@ const hosted = "https://ntfy.sh"
 const initUsage = `Usage: t3pulse init [options]
 Default: one minimal alert feed on ntfy.sh
   --ntfy-url URL
+  --subscription-url URL
+                      HTTPS origin on phones
   --non-interactive   Grant read-only access
                       without a prompt
   --strategy single | per-project
@@ -81,6 +83,7 @@ func setup(ctx context.Context, args []string, home, path, dir string, out io.Wr
 	c := bridge.InitialConfig(t3.Config{}, "")
 	r, n := &c.Routing, &c.Notifications
 	flags.StringVar(&c.Ntfy.URL, "ntfy-url", "", "ntfy origin")
+	flags.StringVar(&c.Ntfy.SubscriptionURL, "subscription-url", "", "phone HTTPS origin")
 	flags.StringVar(&r.Strategy, "strategy", "", "subscription strategy")
 	flags.StringVar(&r.Allocation, "allocation", "random", "topic allocation")
 	flags.StringVar(&r.SingleTopic, "topic", "", "reserved single topic")
@@ -144,6 +147,7 @@ func setup(ctx context.Context, args []string, home, path, dir string, out io.Wr
 		}
 		return err
 	}
+	directoryAdvice(out, c)
 	if !c.Ntfy.Anonymous {
 		fmt.Fprintln(out, "Verify that only trusted users can read the selected topics.")
 	}

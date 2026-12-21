@@ -3,7 +3,7 @@ listen-http: "127.0.0.1:8080"
 behind-proxy: true
 proxy-forwarded-header: CF-Connecting-IP
 cache-file: /var/lib/ntfy/cache.db
-cache-duration: 24h
+cache-duration: 48h
 auth-file: /var/lib/ntfy/user.db
 auth-default-access: deny-all
 enable-signup: false

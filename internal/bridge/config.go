@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"io"
+	"net"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -33,10 +34,11 @@ type Config struct {
 	Environment string    `yaml:"environment,omitempty"`
 	ScratchRoot string    `yaml:"scratchRoot,omitempty"`
 	Ntfy        struct {
-		URL          string `yaml:"url"`
-		LegacyPrefix string `yaml:"topicPrefix,omitempty"`
-		Anonymous    bool   `yaml:"anonymous"`
-		TokenFile    string `yaml:"tokenFile,omitempty"`
+		URL             string `yaml:"url"`
+		SubscriptionURL string `yaml:"subscriptionUrl,omitempty"`
+		LegacyPrefix    string `yaml:"topicPrefix,omitempty"`
+		Anonymous       bool   `yaml:"anonymous"`
+		TokenFile       string `yaml:"tokenFile,omitempty"`
 	} `yaml:"ntfy"`
 	Notifications struct {
 		AllowPublicDetails bool          `yaml:"allowPublicDetails,omitempty"`
@@ -108,9 +110,12 @@ func (c Config) Encode() ([]byte, error) {
 
 func decodeConfig(b []byte) (Config, error) {
 	var header struct {
-		Version       int
-		Routing       yaml.Node
-		Ntfy          struct{ Anonymous yaml.Node }
+		Version int
+		Routing yaml.Node
+		Ntfy    struct {
+			Anonymous       yaml.Node
+			SubscriptionURL yaml.Node `yaml:"subscriptionUrl"`
+		}
 		Notifications struct{ Content, Preference, AllowPublicDetails yaml.Node }
 	}
 	if yaml.Unmarshal(b, &header) != nil || header.Version != 0 && header.Version != 2 {
@@ -122,6 +127,9 @@ func decodeConfig(b []byte) (Config, error) {
 	d.KnownFields(true)
 	if d.Decode(&c) != nil || d.Decode(new(any)) != io.EOF {
 		return Config{}, ErrConfig
+	}
+	if header.Ntfy.SubscriptionURL.Kind != 0 && c.Ntfy.SubscriptionURL == "" {
+		return Config{}, errors.New("omit ntfy.subscriptionUrl or provide the phone HTTPS origin")
 	}
 	if c.Version == 0 {
 		if header.Routing.Kind != 0 || header.Ntfy.Anonymous.Kind != 0 || header.Notifications.Content.Kind != 0 || header.Notifications.Preference.Kind != 0 || header.Notifications.AllowPublicDetails.Kind != 0 {
@@ -143,6 +151,43 @@ func decodeConfig(b []byte) (Config, error) {
 }
 
 func (c Config) Hosted() bool { return hostedOrigin(c.Ntfy.URL) }
+
+func (c Config) SubscriptionURL() string {
+	origin := c.Ntfy.SubscriptionURL
+	if origin == "" {
+		origin = c.Ntfy.URL
+	}
+	if _, err := t3.Origin(origin, ""); err != nil || !strings.HasPrefix(origin, "https://") {
+		return ""
+	}
+	u, _ := url.Parse(origin)
+	host := strings.ToLower(strings.TrimSuffix(u.Hostname(), "."))
+	if host == "" || host == "localhost" || strings.HasSuffix(host, ".localhost") || strings.HasSuffix(u.Host, ":") || host == "ntfy.sh" && c.Routing.Directory {
+		return ""
+	}
+	if port := u.Port(); port != "" {
+		if n, err := strconv.ParseUint(port, 10, 16); err != nil || n == 0 {
+			return ""
+		}
+	}
+	if ip := net.ParseIP(host); ip != nil {
+		if ip.IsLoopback() || ip.IsUnspecified() {
+			return ""
+		}
+	} else {
+		if len(host) > 253 || strings.Trim(host, "0123456789.") == "" {
+			return ""
+		}
+		for _, part := range strings.Split(host, ".") {
+			if !hostLabel.MatchString(part) {
+				return ""
+			}
+		}
+	}
+	return origin
+}
+
+var hostLabel = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
 
 func hostedOrigin(origin string) bool {
 	u, err := url.Parse(origin)
@@ -188,6 +233,9 @@ func parse(b []byte, lookup func(string) (string, bool)) (Config, error) {
 	}
 	if _, err := t3.Origin(c.Ntfy.URL, ""); err != nil {
 		return Config{}, err
+	}
+	if c.Ntfy.SubscriptionURL != "" && c.SubscriptionURL() == "" {
+		return Config{}, errors.New("invalid ntfy.subscriptionUrl.\nUse the phone's HTTPS origin, such as\nhttps://notify.example.com")
 	}
 	if c.Version == 2 {
 		if err := c.validateRouting(); err != nil {

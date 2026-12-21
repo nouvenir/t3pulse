@@ -19,6 +19,7 @@ func migrate(path, dir string, out io.Writer) error {
 			fmt.Fprintln(out, " ", strings.Join(overrides, "\n  "))
 		}
 		fmt.Fprintln(out, "Keep per-project topics and the directory.\nKeep system alerts.")
+		directoryAdvice(out, c)
 		fmt.Fprintln(out, "Send detailed alerts for all event types.")
 		fmt.Fprintf(out, "Scratch: %t   Subagents: %t\n", c.Notifications.Scratch, c.Notifications.Subagents)
 		fmt.Fprintln(out, "Back up config and state.json with the .v1.bak suffix.")

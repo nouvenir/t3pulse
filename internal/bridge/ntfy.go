@@ -100,15 +100,9 @@ func (p *Publisher) send(ctx context.Context, m message) Outcome {
 
 func (p *Publisher) Publish(ctx context.Context, n Notice) Outcome {
 	n.Minimal = p.minimal
-	messages, err := format(n, p.lang)
+	m, err := format(n, p.lang)
 	if err != nil {
 		return Outcome{Reject: true}
 	}
-	for _, m := range messages {
-		result := p.send(ctx, m)
-		if result.Retry || result.Reject {
-			return result
-		}
-	}
-	return Outcome{}
+	return p.send(ctx, m)
 }

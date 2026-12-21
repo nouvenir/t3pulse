@@ -110,3 +110,49 @@ func TestRoutingCLI(t *testing.T) {
 	command(t, true, "login")
 	command(t, true, "doctor")
 }
+
+func TestDirectoryCLI(t *testing.T) {
+	for _, origin := range []string{"", "https://notify.example:8443"} {
+		t.Run(origin, func(t *testing.T) {
+			i := localInstall(t)
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.Header.Get("Authorization") != "Bearer fixture" {
+					t.Error("publish credential")
+				}
+				if r.Method == "GET" {
+					fmt.Fprint(w, `{"healthy":true}`)
+					return
+				}
+				var m struct{ Topic string }
+				if json.NewDecoder(r.Body).Decode(&m) != nil || m.Topic != "t3-projects-android" {
+					t.Error("wrong topic")
+				}
+				fmt.Fprint(w, `{"id":"ack","topic":"t3-projects-android"}`)
+			}))
+			defer srv.Close()
+			file := filepath.Join(filepath.Dir(i.path), "ntfy.token")
+			writeFixture(t, file, "fixture")
+			args := []string{"init", "--non-interactive", "--ntfy-url", srv.URL, "--token-file", file, "--strategy", "per-project", "--allocation", "prefix", "--directory"}
+			if origin != "" {
+				args = append(args, "--subscription-url", origin)
+			}
+			init := command(t, true, args...)
+			doctor := command(t, true, "doctor")
+			topics := command(t, true, "projects")
+			if !strings.Contains(doctor, srv.URL) || strings.Contains(topics, "t3-projects-android") != (origin != "") || !strings.Contains(topics, "t3-projects ") {
+				t.Fatal(doctor, topics)
+			}
+			if origin == "" {
+				if !strings.Contains(init, "ntfy.subscriptionUrl") || !strings.Contains(doctor, "Android directory disabled") {
+					t.Fatal(init, doctor)
+				}
+			} else if !strings.Contains(doctor, origin+" (explicit)") || !strings.Contains(doctor, "Android directory enabled") {
+				t.Fatal(doctor)
+			}
+			if raw := command(t, true, "doctor", "--json"); strings.Contains(raw, "https://") || strings.Contains(raw, srv.URL) {
+				t.Fatal("diagnostics disclosure")
+			}
+			command(t, origin != "", "test", "t3-projects-android")
+		})
+	}
+}

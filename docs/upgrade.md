@@ -4,6 +4,8 @@ Use `t3pulse migrate` once for an **unversioned config and version 1 state** on 
 
 ## Before replacing the binary
 
+**Check directory access first.** With a protected prefix and directory enabled, a non-loopback HTTPS origin enables a second directory automatically. Check read and write permissions for both `t3-projects` and `t3-projects-android` using your prefix. Mirror any exact denies on the new topic before starting the new version. Increase the server cache from 24 to 48 hours to cover daily refreshes. Loopback publishers can set [the phone address](configuration.md#choose-subscriptions) after upgrading. The first scan replaces any pending aggregate with individual project messages.
+
 1. Locate the running binary, service definition, [config and data paths](configuration.md#files-and-overrides). Record the service's environment privately. Stop `serve` and prevent its supervisor from restarting it. Keep the previous binary for rollback.
 2. Back up the original config and data directory together, including `state.json` and `session.json`. Keep tokens private. Verify ownership. The dedicated config and data directories need mode `0700` and private files need `0600`. An old setup made with `mkdir -p` may have a `0755` config directory. Never change permissions on a shared parent directory to satisfy this check.
 3. Use the **same environment as the old service**, including URL, prefix, T3 settings and path overrides. Resolve any competing [credential sources](configuration.md#publisher-credentials) first. Older versions preferred the environment token. Verify which credential belongs to the original server.

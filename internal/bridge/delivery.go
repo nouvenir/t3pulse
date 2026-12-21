@@ -2,9 +2,9 @@ package bridge
 
 import (
 	"context"
-	"maps"
 	"math/rand/v2"
 	"slices"
+	"strings"
 	"time"
 
 	"t3pulse/internal/t3"
@@ -13,8 +13,8 @@ import (
 type Notice struct {
 	Minimal                                                    bool
 	Kind, Topic, Project, Provider, Title, Environment, Thread string
-	Rows                                                       []Row
-	Created                                                    time.Time
+	Row                                                        Row
+	SubscriptionURL                                            string
 }
 
 type Outcome struct {
@@ -30,9 +30,9 @@ func backoff(attempt int) time.Duration {
 	return delay + time.Duration(rand.Int64N(int64(delay/2)))
 }
 
-func (s *State) notice(c Config, d Delivery, t t3.Thread, now time.Time) (Notice, bool) {
+func (s *State) notice(c Config, key string, d Delivery, t t3.Thread, now time.Time) (Notice, bool) {
 	strategy := s.strategyFor(d)
-	n := Notice{Kind: d.Kind, Created: d.Created}
+	n := Notice{Kind: d.Kind}
 	if d.Thread == "" {
 		if strategy == "single" {
 			n.Topic = s.SingleTopic
@@ -42,14 +42,20 @@ func (s *State) notice(c Config, d Delivery, t t3.Thread, now time.Time) (Notice
 			return Notice{}, false
 		}
 		if d.Kind == "directory" {
-			if !c.Routing.Directory {
+			name, active := s.Active[d.Project]
+			if !active {
 				return Notice{}, false
 			}
-			n.Topic = s.Prefix + "-projects"
-			n.Rows = s.Rows()
-		} else {
-			n.Topic = s.Prefix + "-system"
+			for _, dir := range c.directories() {
+				if strings.HasPrefix(key, dir.key()) {
+					n.Topic, n.SubscriptionURL = dir.topic, dir.origin
+					n.Row = Row{ID: d.Project, Name: name, Topic: s.Topics[d.Project], Shared: d.Project == s.Scratch}
+					return n, true
+				}
+			}
+			return Notice{}, false
 		}
+		n.Topic = s.Prefix + "-system"
 		return n, true
 	}
 	if d.Project != t.ProjectID || t.ThreadID != d.Thread || !s.allowed(c, t) {
@@ -93,18 +99,32 @@ func (s *State) dispatch(ctx context.Context, c Config, dir string, threads snap
 		}
 	}
 	start := time.Now()
-	for _, k := range slices.Sorted(maps.Keys(s.Pending)) {
+	var keys, directoryKeys []string
+	for k, item := range s.Pending {
+		if item.Kind == "directory" {
+			directoryKeys = append(directoryKeys, k)
+		} else {
+			keys = append(keys, k)
+		}
+	}
+	slices.Sort(keys)
+	slices.Sort(directoryKeys)
+	yieldDirectory := false
+	for _, k := range append(keys, directoryKeys...) {
 		if time.Since(start) > 3*time.Second {
 			break
 		}
 		d := s.Pending[k]
+		if yieldDirectory && d.Kind == "directory" {
+			break
+		}
 		if d.Due.After(now) || threads == nil && (d.Thread != "" || d.Kind == "directory") {
 			continue
 		}
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
-		n, ok := s.notice(c, d, threads[d.Thread], now)
+		n, ok := s.notice(c, k, d, threads[d.Thread], now)
 		if !ok {
 			if d.Thread == "" && d.Kind != "directory" {
 				if text := label(d.Kind, c.Notifications.Language); text != "" {
@@ -126,6 +146,17 @@ func (s *State) dispatch(ctx context.Context, c Config, dir string, threads snap
 
 			d.Attempts = min(10, d.Attempts+1)
 			s.Pending[k] = d
+			if d.Kind == "directory" {
+				prefix := directory{n.Topic, n.SubscriptionURL}.key()
+				for key, other := range s.Pending {
+					if strings.HasPrefix(key, prefix) && other.Due.Before(d.Due) {
+						other.Due = d.Due
+						s.Pending[key] = other
+					}
+				}
+			} else {
+				yieldDirectory = true
+			}
 			if d.Attempts == 1 {
 				report("publish unavailable")
 			}
@@ -141,6 +172,9 @@ func (s *State) dispatch(ctx context.Context, c Config, dir string, threads snap
 		if err := s.Save(dir); err != nil {
 			return err
 		}
+	}
+	if threads != nil && s.finishDirectories(c.directories(), now) {
+		return s.Save(dir)
 	}
 	return nil
 }

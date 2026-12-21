@@ -91,7 +91,7 @@ func TestBaselineAndRecovery(t *testing.T) {
 		t.Fatal(err)
 	}
 	notices := collect(t, c, s, dir, rows, now, Outcome{})
-	if len(notices) != 2 || notices[0].Kind != "directory" || notices[1].Kind != "input" || notices[1].Topic != s.Topics["b"] {
+	if len(notices) != 3 || notices[0].Kind != "input" || notices[0].Topic != s.Topics["b"] || notices[1].Kind != "directory" || notices[2].Kind != "directory" {
 		t.Fatal(notices)
 	}
 	f.gap = true

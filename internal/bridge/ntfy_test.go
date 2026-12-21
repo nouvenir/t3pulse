@@ -7,8 +7,10 @@ import (
 	"maps"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -17,13 +19,12 @@ import (
 
 func TestFormat(t *testing.T) {
 	for _, lang := range []string{"en", "zh"} {
-		for _, kind := range strings.Fields("approval question input completed failed directory expiry offline recovered gap auth binding skipped test") {
+		for _, kind := range strings.Fields("approval question input completed failed expiry offline recovered gap auth binding skipped test") {
 			n := Notice{Topic: "t3-portal-aaa1", Kind: kind, Project: "Portal\n\x1b[5m", Provider: "codex", Title: "修复\r\n登录\u202e", Environment: "home", Thread: "mcp:abc"}
-			messages, err := format(n, lang)
-			if err != nil || len(messages) != 1 {
+			m, err := format(n, lang)
+			if err != nil {
 				t.Fatal(kind, err)
 			}
-			m := messages[0]
 			if m.Body == "" || m.Title == "" || strings.ContainsAny(m.Body+m.Title, "\x1b\r\n\u202e") {
 				t.Fatal(kind, m)
 			}
@@ -40,8 +41,8 @@ func TestFormat(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, _ := json.Marshal(ms[0])
-	if ms[0].Click != "" || len(ms[0].Title) > 512 || !utf8.ValidString(ms[0].Title) || len(b) > 8192 {
+	b, _ := json.Marshal(ms)
+	if ms.Click != "" || len(ms.Title) > 512 || !utf8.ValidString(ms.Title) || len(b) > 8192 {
 		t.Fatal("budget or URL")
 	}
 }
@@ -53,7 +54,7 @@ func TestThreadPayloadFields(t *testing.T) {
 			for _, minimal := range []bool{false, true} {
 				n.Minimal = minimal
 				ms, err := format(n, lang)
-				if err != nil || len(ms) != 1 {
+				if err != nil {
 					t.Fatal(kind, err)
 				}
 				want := map[string]string{"topic": "demo", "title": "t3pulse", "message": label(kind, lang)}
@@ -62,7 +63,7 @@ func TestThreadPayloadFields(t *testing.T) {
 					want["message"] += " · Fix login"
 					want["click"] = "t3code://threads/home/one"
 				}
-				data, err := json.Marshal(ms[0])
+				data, err := json.Marshal(ms)
 				var got map[string]string
 				if err != nil || json.Unmarshal(data, &got) != nil || !maps.Equal(got, want) {
 					t.Errorf("unexpected %s payload for %s, minimal=%t", kind, lang, minimal)
@@ -72,35 +73,33 @@ func TestThreadPayloadFields(t *testing.T) {
 	}
 }
 
-func longDirectory() Notice {
-	n := Notice{Kind: "directory", Topic: "t3-projects", Created: now, Rows: []Row{{Shared: true, Topic: "t3-scratch"}}}
-	for i := 0; i < 55; i++ {
-		name := strings.Repeat("中文", 60)
-		if i%2 == 0 {
-			name = strings.Repeat("<>&", 70)
-		}
-		n.Rows = append(n.Rows, Row{Name: name, Topic: fmt.Sprintf("t3-portal-%04d", i)})
-	}
-	return n
-}
-
-func TestDirectoryBudgets(t *testing.T) {
-	n := longDirectory()
-	parts := directory(n, "zh")
-	if len(parts) < 2 || !strings.Contains(parts[0].Body, "共享") {
-		t.Fatal("missing label or pages")
-	}
-	var body string
-	for _, m := range parts {
-		b, _ := json.Marshal(m)
-		if len(b) > 8192 || len(m.Body) > 3000 || !utf8.ValidString(m.Body) || m.Priority != 1 {
-			t.Fatal("oversized page")
-		}
-		body += m.Body + "\n"
-	}
-	for _, row := range n.Rows {
-		if strings.Count(body, row.Topic) != 1 {
-			t.Fatal(row.Topic)
+func TestDirectoryPayload(t *testing.T) {
+	for _, lang := range []string{"en", "zh"} {
+		for _, row := range []Row{
+			{Topic: "t3-scratch", Shared: true},
+			{Topic: "t3-t3pulse-f44a", Name: "t3pulse"},
+			{Topic: "t3-portal-1111", Name: "设计 & C++ / #1?\n=✓"},
+			{Topic: "t3-long-1111", Name: strings.Repeat("中文<>&", 100)},
+		} {
+			n := Notice{Kind: "directory", Topic: "t3-projects", Row: row, Minimal: true}
+			plain, err := format(n, lang)
+			if err != nil || plain.Title != row.Label(lang) || plain.Body != row.Topic || plain.Priority != 1 || plain.Click != "" || plain.Actions != nil {
+				t.Fatal(plain, err)
+			}
+			n.Topic += "-android"
+			n.SubscriptionURL = "https://notify.example:8443"
+			m, err := format(n, lang)
+			if err != nil || m.Topic != n.Topic || m.Body != plain.Body || m.Title != plain.Title || m.Click != "" || m.Priority != 1 || len(m.Actions) != 1 {
+				t.Fatal(m, err)
+			}
+			a := m.Actions[0]
+			u, err := url.Parse(a.URL)
+			if err != nil || u.Scheme != "ntfy" || u.Host != "notify.example:8443" || u.Path != "/"+row.Topic || u.Query().Get("display") != m.Title || len(u.Query()) != 1 || a.Action != "view" || a.Label != map[string]string{"en": "Subscribe", "zh": "订阅"}[lang] {
+				t.Fatal(a, err)
+			}
+			if data, err := json.Marshal(m); err != nil || len(data) > 8192 || !utf8.ValidString(m.Title) || len(m.Title) > 180 {
+				t.Fatal("payload budget")
+			}
 		}
 	}
 }
@@ -220,7 +219,7 @@ func TestLocalCache(t *testing.T) {
 	if err = pub.Health(t.Context()); err != nil {
 		t.Fatal(err)
 	}
-	n := longDirectory()
+	n := Notice{Kind: "directory", Row: Row{Topic: "t3-scratch", Shared: true}}
 	n.Topic = fmt.Sprintf("t3-dir-%d", time.Now().UnixNano())
 	if got := pub.Publish(t.Context(), n); got != (Outcome{}) {
 		t.Fatal(got)
@@ -237,14 +236,16 @@ func TestLocalCache(t *testing.T) {
 	}
 	defer r.Body.Close()
 	decoder := json.NewDecoder(r.Body)
-	for _, want := range directory(n, "zh") {
-		var got struct {
-			message
-			Attachment any
-		}
-		if decoder.Decode(&got) != nil || got.Attachment != nil || got.message != want {
-			t.Fatal("cache mismatch")
-		}
+	want, err := format(n, "zh")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got struct {
+		message
+		Attachment any
+	}
+	if decoder.Decode(&got) != nil || got.Attachment != nil || !reflect.DeepEqual(got.message, want) {
+		t.Fatal("cache mismatch")
 	}
 	if decoder.More() {
 		t.Fatal("unexpected extra part")
@@ -284,7 +285,7 @@ func TestAnonymousPublisher(t *testing.T) {
 			return
 		}
 		var msg message
-		if json.NewDecoder(r.Body).Decode(&msg) != nil || msg != (message{Topic: "abc", Title: "t3pulse", Body: "Question"}) {
+		if json.NewDecoder(r.Body).Decode(&msg) != nil || !reflect.DeepEqual(msg, message{Topic: "abc", Title: "t3pulse", Body: "Question"}) {
 			t.Error("not minimal", msg)
 		}
 		fmt.Fprint(w, `{"id":"1","topic":"abc"}`)

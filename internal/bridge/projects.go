@@ -10,7 +10,6 @@ import (
 	"regexp"
 	"slices"
 	"strings"
-	"time"
 
 	"t3pulse/internal/t3"
 )
@@ -117,9 +116,6 @@ func (s *State) Reconcile(c Config, projects []t3.Project) error {
 		}
 		active[id] = p.Title
 	}
-	if !maps.Equal(s.Active, active) {
-		s.DirectoryAt = time.Time{}
-	}
 	s.Skipped = skipped
 	s.Topics, s.Active, s.Scratch = topics, active, scratch
 	return nil
@@ -157,8 +153,15 @@ func (s *State) TestTopic(c Config, topic string) (string, error) {
 		}
 		return s.SingleTopic, nil
 	}
-	if s.Allocation == "prefix" && (topic == s.Prefix+"-system" || c.Routing.Directory && topic == s.Prefix+"-projects") {
-		return topic, nil
+	if s.Allocation == "prefix" {
+		if topic == s.Prefix+"-system" {
+			return topic, nil
+		}
+		for _, d := range c.directories() {
+			if topic == d.topic {
+				return topic, nil
+			}
+		}
 	}
 	for id := range s.Active {
 		if topic != "" && s.Topics[id] == topic && (id != s.Scratch || c.Notifications.Scratch) {

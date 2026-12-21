@@ -164,6 +164,7 @@ func run(ctx context.Context, args []string, out, diag io.Writer) (result error)
 		if err != nil {
 			return err
 		}
+		directoryAdvice(diag, c)
 		fmt.Fprintln(diag, "Starting t3pulse.")
 		err = bridge.Serve(ctx, c, dir, publisher.Publish, func(category string) { fmt.Fprintln(diag, "t3pulse:", category) })
 		if errors.Is(err, context.Canceled) {
@@ -173,6 +174,9 @@ func run(ctx context.Context, args []string, out, diag io.Writer) (result error)
 			return errors.New("run t3pulse login, then restart serve")
 		}
 		return err
+	}
+	if args[0] == "doctor" {
+		reportDirectory(out, c)
 	}
 	session, state, err := d.load(c, dir)
 	if err != nil {
@@ -191,6 +195,9 @@ func run(ctx context.Context, args []string, out, diag io.Writer) (result error)
 			fmt.Fprintln(out, state.Prefix+"-system  System")
 			if c.Routing.Directory {
 				fmt.Fprintln(out, state.Prefix+"-projects  Project directory")
+				if c.SubscriptionURL() != "" {
+					fmt.Fprintln(out, state.Prefix+"-projects-android  Android project directory")
+				}
 			}
 		}
 		rows := state.Rows()

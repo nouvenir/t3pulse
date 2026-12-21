@@ -37,7 +37,7 @@ The bridge can publish locally to `http://127.0.0.1:8080` when it shares the hos
 
 Use the [Compose example](../deploy/ntfy/compose.yml) or a server-capable [ntfy package](https://docs.ntfy.sh/install/). Both use the [server example](../deploy/ntfy/server.example.yml). Compose runs only ntfy. Keep T3 and t3pulse on the host for automatic renewal.
 
-1. Replace `https://notify.example.com` with the exact HTTPS origin your phones will use. Keep the cache longer than the six-hour directory refresh. For a LAN proxy, turn off proxy header trust unless that proxy sanitizes the configured header. For a local-only test without a proxy, set `behind-proxy: false`, remove `upstream-base-url` and use a loopback base URL.
+1. Replace `https://notify.example.com` with the exact HTTPS origin your phones will use. Keep the sample 48-hour cache to cover the 24-hour directory refresh. It affects all topics. For a LAN proxy, turn off proxy header trust unless that proxy sanitizes the configured header. For a local-only test without a proxy, set `behind-proxy: false`, remove `upstream-base-url` and use a loopback base URL.
 2. Start the server to create its databases.
 
    - **Compose**. Save the edited configuration as `deploy/ntfy/server.yml`. From `deploy/ntfy`, run `docker compose up -d`. Check that `docker compose port ntfy 8080` prints `127.0.0.1:8080`. The `ntfy-data` volume holds both accounts and cached messages. Keep it when replacing the container. Prefix each command below with `docker compose exec ntfy`, for example `docker compose exec ntfy ntfy user add publisher`.
@@ -57,7 +57,7 @@ Use the [Compose example](../deploy/ntfy/compose.yml) or a server-capable [ntfy 
    ```
 
 4. Save the publisher token as described [above](#reserved-topics-on-ntfysh). Check that anonymous users cannot read or publish, the publisher can only write, and readers cannot publish. The sample gives every reader access to every project, including any enabled Scratch topic. Use different rules or servers if projects need isolation.
-5. Run this on the T3 host for a protected prefix. Choose one subscription or separate feeds at the prompt. Add `--strategy per-project --directory` only if every directory reader may see all project names and topics.
+5. Run this on the T3 host for a protected prefix. Choose one subscription or separate feeds at the prompt. Add `--strategy per-project --directory` only if every directory reader may see all project names and topics. For the loopback address below, also pass `--subscription-url https://notify.example.com` with the actual phone origin to enable Android subscription buttons.
 
 ```sh
 t3pulse init --ntfy-url http://127.0.0.1:8080 \
@@ -66,6 +66,8 @@ t3pulse init --ntfy-url http://127.0.0.1:8080 \
 ```
 
 In the ntfy app, add the HTTPS server and sign in with a reader account. Subscribe to the topic shown during setup or [choose project topics](configuration.md#choose-subscriptions). [Test your phone](#check-phone-delivery).
+
+A daily refresh with both directories enabled sends two messages per active project in a burst, plus incremental updates as projects change. Budget for server limits and iPhone wake-up requests. If you deny a reader access to `t3-projects`, deny `t3-projects-android` too.
 
 The operator can subscribe to `t3-system` in per-project mode. In single mode everyone on the shared topic receives system alerts. Keep prefixes distinct. A rule for `t3-*` also grants access to `t3-work-system`.
 

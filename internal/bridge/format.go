@@ -1,9 +1,7 @@
 package bridge
 
 import (
-	"encoding/json"
 	"errors"
-	"fmt"
 	"net/url"
 	"strings"
 	"unicode"
@@ -12,12 +10,19 @@ import (
 	"t3pulse/internal/t3"
 )
 
+type action struct {
+	Action string `json:"action"`
+	Label  string `json:"label"`
+	URL    string `json:"url"`
+}
+
 type message struct {
-	Topic    string `json:"topic"`
-	Title    string `json:"title"`
-	Body     string `json:"message"`
-	Priority int    `json:"priority,omitempty"`
-	Click    string `json:"click,omitempty"`
+	Actions  []action `json:"actions,omitempty"`
+	Topic    string   `json:"topic"`
+	Title    string   `json:"title"`
+	Body     string   `json:"message"`
+	Priority int      `json:"priority,omitempty"`
+	Click    string   `json:"click,omitempty"`
 }
 
 var labels = map[string][2]string{
@@ -26,7 +31,7 @@ var labels = map[string][2]string{
 	"input":     {"Needs input", "需要你处理"},
 	"completed": {"Completed", "已完成"},
 	"failed":    {"Failed", "运行失败"},
-	"directory": {"Projects", "项目目录"},
+	"subscribe": {"Subscribe", "订阅"},
 	"shared":    {"Scratch (shared)", "Scratch（共享）"},
 	"expiry":    {"Access expires soon. Stop serve, run t3pulse login, then restart serve.", "授权即将到期。请停止服务，运行 t3pulse login，再重启服务。"},
 	"auth":      {"Access expired or revoked. Run t3pulse login and restart serve.", "授权已过期或撤销。请运行 t3pulse login，再重启服务。"},
@@ -70,7 +75,11 @@ func (r Row) Label(lang string) string {
 	if r.Shared {
 		return label("shared", lang)
 	}
-	return clean(r.Name, "Project", 180)
+	return projectLabel(r.Name)
+}
+
+func projectLabel(name string) string {
+	return clean(name, "Project", 180)
 }
 
 func provider(id string) string {
@@ -86,55 +95,36 @@ func provider(id string) string {
 	}
 }
 
-func directory(n Notice, lang string) []message {
-	var parts []string
-	var part string
-	for _, row := range n.Rows {
-		line := row.Label(lang) + " · " + row.Topic
-		encoded, _ := json.Marshal(part + "\n" + line)
-		if len(part)+1+len(line) > 3000 || len(encoded) > 7000 {
-			parts = append(parts, part)
-			part = ""
-		}
-		if part != "" {
-			part += "\n"
-		}
-		part += line
-	}
-	if part == "" {
-		part = "No active projects"
-		if lang == "zh" {
-			part = "暂无活跃项目"
-		}
-	}
-	parts = append(parts, part)
-	out := make([]message, len(parts))
-	for i, body := range parts {
-		title := fmt.Sprintf("%s %d/%d · %s", label("directory", lang), i+1, len(parts), n.Created.UTC().Format("2006-01-02 15:04:05 UTC"))
-		out[i] = message{Topic: n.Topic, Title: title, Body: body, Priority: 1}
-	}
-	return out
-}
-
-func format(n Notice, lang string) ([]message, error) {
-	text := label(n.Kind, lang)
-	if text == "" || n.Kind == "shared" || !topicPattern.MatchString(n.Topic) {
-		return nil, errors.New("invalid notification")
+func format(n Notice, lang string) (message, error) {
+	if !topicPattern.MatchString(n.Topic) {
+		return message{}, errors.New("invalid notification topic")
 	}
 	if n.Kind == "directory" {
-		return directory(n, lang), nil
+		if !topicPattern.MatchString(n.Row.Topic) {
+			return message{}, errors.New("invalid project topic")
+		}
+		m := message{Topic: n.Topic, Title: n.Row.Label(lang), Body: n.Row.Topic, Priority: 1}
+		if n.SubscriptionURL != "" {
+			link := "ntfy://" + strings.TrimPrefix(n.SubscriptionURL, "https://") + "/" + m.Body + "?display=" + url.QueryEscape(m.Title)
+			m.Actions = []action{{Action: "view", Label: label("subscribe", lang), URL: link}}
+		}
+		return m, nil
+	}
+	text := label(n.Kind, lang)
+	if text == "" || n.Kind == "shared" || n.Kind == "subscribe" {
+		return message{}, errors.New("invalid notification")
 	}
 	m := message{Topic: n.Topic, Title: "t3pulse", Body: text}
 	if n.Minimal {
-		return []message{m}, nil
+		return m, nil
 	}
 	switch n.Kind {
 	case "approval", "question", "input", "completed", "failed":
-		m.Title = clean(n.Project, "Project", 180) + " · " + provider(n.Provider)
+		m.Title = projectLabel(n.Project) + " · " + provider(n.Provider)
 		m.Body = text + " · " + clean(n.Title, "Thread", 720)
 		if t3.ValidID(n.Environment) && t3.ValidThreadID(n.Thread) {
 			m.Click = "t3code://threads/" + url.QueryEscape(n.Environment) + "/" + url.QueryEscape(n.Thread)
 		}
 	}
-	return []message{m}, nil
+	return m, nil
 }

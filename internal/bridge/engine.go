@@ -172,7 +172,7 @@ func (s *State) apply(c Config, ch changes, threads snapshot, now time.Time) {
 			} else {
 				waiting[id] = true
 			}
-		} else if now.Sub(at) > c.Notifications.Replay+time.Minute {
+		} else if !strings.HasPrefix(k, "directory/") && now.Sub(at) > c.Notifications.Replay+time.Minute {
 			delete(s.Seen, k)
 		}
 	}
@@ -239,7 +239,9 @@ func (s *State) sync(ctx context.Context, src source, c Config, now time.Time, s
 	if err != nil {
 		return nil, err
 	}
-	if scan || ch.cold || ch.gap || len(ch.events) > 0 || len(s.Pending) > 0 {
+	previous := s.Active
+	refresh := scan || ch.cold || ch.gap || len(ch.events) > 0 || len(s.Pending) > 0
+	if refresh {
 		projects, err := src.Projects(ctx)
 		if err != nil {
 			return nil, err
@@ -255,9 +257,8 @@ func (s *State) sync(ctx context.Context, src source, c Config, now time.Time, s
 		}
 	}
 	s.apply(c, ch, threads, now)
-	if c.Routing.Directory && (s.DirectoryAt.IsZero() || now.Sub(s.DirectoryAt) >= 6*time.Hour) {
-		s.Pending["directory"] = Delivery{Kind: "directory", Created: now, Due: now}
-		s.DirectoryAt = now
+	if refresh {
+		s.scheduleDirectories(c, previous, now)
 	}
 	return threads, nil
 }

@@ -5,6 +5,7 @@ t3:
   baseDir: /Users/example/.t3
 ntfy:
   url: http://127.0.0.1:8080
+  subscriptionUrl: https://notify.example.com
   anonymous: false
   tokenFile: /Users/example/.config/t3pulse/publisher.token
 routing:

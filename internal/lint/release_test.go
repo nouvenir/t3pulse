@@ -86,7 +86,7 @@ func TestNtfyExamples(t *testing.T) {
 	if server.Listen != "127.0.0.1:8080" || !slices.Equal(compose.Services["ntfy"].Ports, []string{"127.0.0.1:8080:8080"}) {
 		t.Error("ntfy must only listen on host loopback")
 	}
-	if server.Access != "deny-all" || server.Cache <= 6*time.Hour {
+	if server.Access != "deny-all" || server.Cache <= 24*time.Hour {
 		t.Error("expected private topics cached beyond the directory refresh interval")
 	}
 }
