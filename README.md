@@ -1,35 +1,29 @@
 # ![t3pulse](docs/assets/logo.svg)
 
-Get a phone alert when [T3 Code](https://t3.codes/) needs your input, finishes a run or hits an error. t3pulse runs on your Mac or Linux host with read-only access to T3. It sends notifications through [ntfy](https://ntfy.sh/).
+**Know when [T3 Code](https://t3.codes/) needs you.** Get an alert on iPhone or Android when a run needs approval, asks a question, finishes or fails.
 
-> **t3pulse**
->
-> Approval needed
+t3pulse runs alongside T3 Code on macOS or Linux. It reads events and sends alerts through [ntfy](https://ntfy.sh/). You approve requests in T3 Code. Your T3 host can stay private.
 
-[Install t3pulse](docs/installation.md) · [Upgrade an existing setup](docs/upgrade.md) · [Unattended setup](docs/installation.md#unattended-setup)
+**[Get your first alert](docs/quick-start.md)** · [Choose a server](docs/deployment.md) · [Troubleshoot delivery](docs/diagnostics.md)
 
-## Run it on the T3 host
+![Minimal approval alert on iPhone and detailed completion alert on Android](docs/assets/notification-examples.png)
 
-Start T3 Code and install the [ntfy app](https://docs.ntfy.sh/subscribe/phone/) on your phone. The quickest setup uses ntfy.sh. You can skip Docker, an ntfy account and T3 Connect.
+*The quick start uses **Minimal** (left) on both platforms. [**Detailed**](docs/configuration.md#choose-lock-screen-content) (right) adds project and thread titles.*
 
-**Anyone who knows the random topic can read or send alerts.** Keep it private. The default alert omits project names, thread titles and links. For access controls, [choose a protected topic](docs/deployment.md).
+## Install
 
-1. Run `t3pulse init` as the user running T3. Press Enter for one subscription and approve read-only access. Choose background operation if you want alerts whenever you log in.
-2. In ntfy, subscribe to the topic printed by setup. Leave the server set to `ntfy.sh`.
-3. Lock your phone and run `t3pulse test`. Look for **Test notification** before reopening ntfy. A successful command means the server accepted the message. [No alert?](docs/deployment.md#check-phone-delivery)
-4. If you declined background operation, run `t3pulse serve` and leave it running.
+Until the Homebrew tap is published, [build from source](docs/installation.md#from-source). Once available, install on the computer running T3 Code.
 
-## Choose your setup
+```sh
+brew install revezie/tap/t3pulse
+```
 
-| You want | Start here |
-| --- | --- |
-| One feed or a separate subscription per project | [Anonymous ntfy.sh](docs/deployment.md#anonymous-ntfysh) |
-| Private topics without running a server | [Reserved topics on ntfy.sh](docs/deployment.md#reserved-topics-on-ntfysh) |
-| Your own server on a LAN or VPN | [Self-hosted ntfy](docs/deployment.md#self-hosted-ntfy) |
-| Access away from home without a phone VPN | [Cloudflare Tunnel](docs/deployment.md#cloudflare-tunnel) |
+[Connect your phone and verify a real alert](docs/quick-start.md#set-up-the-host)
 
-All four setups support both routing choices. Each phone can mute its own subscriptions. To silence completions for everyone, set `notifications.preference` to `action-required`. Opening a thread on your computer or phone leaves notifications enabled.
+## Customize alerts
 
-**Self-hosting?** Set up [iPhone wake-ups](docs/deployment.md#iphone) if any subscriber uses an iPhone. [Android](docs/deployment.md#android) connects directly to your server. Opening a thread also requires a connection to T3.
+[Follow individual projects](docs/projects.md) · [Only alert me for input](docs/preferences.md) · [Open a thread on my phone](docs/threads.md)
 
-[Configuration](docs/configuration.md) · [Background services](docs/deployment.md#background-services) · [Troubleshooting](docs/deployment.md#troubleshooting) · [Acceptance checks](docs/acceptance.md) · [MIT license](LICENSE)
+## Reference and development
+
+[CLI](docs/cli.md) · [Configuration](docs/configuration.md) · [Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)

@@ -4,7 +4,30 @@ Record the T3, ntfy server, phone app and OS versions. Use synthetic projects an
 
 ## First notification
 
-Start a timer with T3 Code already running. Use [a new installation](../README.md#run-it-on-the-t3-host) and a synthetic question. On iPhone and Android record elapsed time to the first locked-screen test alert separately. Aim for five minutes. Record the server acceptance time, actual arrival and any later thread opening as separate results.
+### Five-minute first-use check
+
+Run this before release with someone who has never used t3pulse. Repeat with a different first-time user for each phone platform. Use a clean macOS or Linux account with Homebrew and a running T3 Code installation, its CLI and a harmless sample project. Have a phone ready with app store access. Record whether ntfy was already installed.
+
+Give the participant only the [README](../README.md) and this task.
+
+> Set up your phone so you can walk away from the computer and know when a T3 Code run finishes. Show me how you know it worked.
+
+1. Start the timer when the participant opens the README. Allow linked documentation. Do not point out a link, command or setting.
+2. Record the first place they hesitate, what they try next and any help they request. Pause if a real credential or private topic would be exposed.
+3. Record the test notification and a real run completion separately. Stop the timer when **Completed** appears on the locked phone before anyone opens ntfy.
+4. Mark **pass** only for an unassisted completion within five minutes. Record a timeout at five minutes even if the participant finishes later. Mark an unavailable tap or unreachable service as **blocked** and record where the attempt stopped.
+5. Ask what they expected to see at the first point of confusion. Fix the instruction or link there and retest with a new participant.
+
+Keep a separate record for each attempt. Use elapsed times from the same start. Mark an unobserved step as such.
+
+| Platform and install method | Test alert on lock screen | Completed on lock screen | First obstacle or help given | Result |
+| --- | --- | --- | --- | --- |
+| iPhone | Pending | Pending | | Not run |
+| Android | Pending | Pending | | Not run |
+
+### Delivery checks
+
+Use [a new installation](quick-start.md#set-up-the-host) and a synthetic question. Record the publish acknowledgement, phone delivery and any thread opening separately. A CLI test or a subscriber on the host cannot establish phone delivery.
 
 1. Try a single feed with `t3pulse test` and per-project routing with `t3pulse test TOPIC`. Keep public topic names private. Verify that minimal alerts have no project, title or link.
 2. Try a protected topic with detailed alerts. Verify the intended readers, title and link.
@@ -19,9 +42,17 @@ For the protected prefix tests, enable per-project routing and the directory. Us
 4. Test a question, approval, failure, completion, cancellation and child run. A completion waits 10 seconds. Start another run during that window and confirm the previous success stays silent. With the service offline, answer an outstanding question. It should stay silent on reconnect.
 5. Verify lock-screen content is acceptable. Never use real secrets as test input. Confirm an archived project is absent from the next full refresh and that shared Scratch alerts reach only its subscribers.
 
+### Project directory checks
+
+Use the [directory setup](projects.md#enable-the-project-directory) on a disposable server. Check both paths before testing on phones.
+
+1. Publish over loopback without a phone address. Confirm `t3pulse doctor` warns that the Android directory is disabled. Verify `t3pulse projects` lists only the plain directory alongside the system and project topics.
+2. Set [the phone address](configuration.md#set-the-phone-address) and restart. Verify the text report shows the explicit address and the JSON report omits both URLs. Confirm both directories appear.
+3. With minimal alerts, verify each directory still shows one message per active project. Rename a project and confirm only its entry updates in each directory. The topic must stay the same.
+
 ## Owner device checks
 
-Start with [phone delivery](deployment.md#check-phone-delivery). On iPhone test the sample upstream setting on a reachable self-hosted server. Record whether you see the actual alert or only a wake-up placeholder. On Android [compare both upstream settings](#android-with-and-without-the-ios-relay).
+Start with [phone delivery](diagnostics.md#check-phone-delivery). On iPhone test the sample upstream setting on a reachable self-hosted server. Record whether you see the actual alert or only a wake-up placeholder. On Android [compare both upstream settings](#android-with-and-without-the-ios-relay).
 
 The shared-server tests below assume the sample protected prefix, directory and multiple readers.
 
@@ -33,7 +64,7 @@ The shared-server tests below assume the sample protected prefix, directory and 
 | Thread links | On LAN, tap and verify the exact environment and thread. Repeat on cellular before and after restoring Tailscale. Include an MCP-created thread whose ID contains a colon. Record unsupported links or an unavailable host. |
 | Per-device behavior | Mute one topic on one phone. Verify the other phone still receives it. Check English and Chinese, directory refresh at minimum priority, and an operator-only test. |
 
-If the app opens but no alert arrives, [check phone delivery](deployment.md#check-phone-delivery). If the notification arrives but the link fails, troubleshoot T3 device pairing and reachability separately.
+If the app opens but no alert arrives, [check phone delivery](diagnostics.md#check-phone-delivery). If the notification arrives but the link fails, troubleshoot T3 device pairing and reachability separately.
 
 ### Android with and without the iOS relay
 
@@ -62,7 +93,7 @@ Record elapsed time or the observation window if nothing arrived. Note separatel
 
 ## Managed service checks
 
-Pending on native macOS and Linux. Use a disposable account with no existing service. Follow [background setup](deployment.md#background-services).
+Pending on native macOS and Linux. Use a disposable account with no existing service. Follow [background setup](background.md).
 
 1. Decline background operation, run in the foreground and stop with Ctrl+C. Install the managed service, check status immediately and again after a minute. Verify a real synthetic question arrives.
 2. Log out and back in. Check the expected session behavior, delivery and CLI renewal environment. Check local diagnostics for each platform. Record the Linux user manager and lingering settings.
@@ -70,11 +101,4 @@ Pending on native macOS and Linux. Use a disposable account with no existing ser
 
 ## Development checks
 
-From a fresh checkout, run `go test -race ./...` for the local suite. Use GoReleaser v2 with `goreleaser release --snapshot` to build all four archives. [Verify and unpack](installation.md#from-a-snapshot) the archive for your host.
-
-The optional integration tests are for disposable fixtures only. They can create real read-only sessions and publish synthetic directories. Keep their environment variables unset for the normal unit suite.
-
-- `T3PULSE_TEST_BASE`, `T3PULSE_TEST_URL`, `T3PULSE_TEST_CLI` and `T3PULSE_TEST_CURSOR` require a separate T3 0.1.16 base, local MCP URL, absolute CLI path and a retained cursor captured before seeding. Include managed Scratch and an ordinary project, approval and resolution, question, failed and completed runs. Leave the server idle while testing replay.
-- `T3PULSE_TEST_NTFY` points to a private fixture directory with `live.yml` configured for a test publisher at `http://127.0.0.1:46439`, and `phone.token` containing a read-only token. Use a dedicated local server without upstream forwarding.
-
-For Homebrew, [the formula template](../deploy/homebrew/t3pulse.rb.in) builds from a versioned source archive. After confirming repository ownership, a release URL and its checksum, substitute the homepage, archive URL, version and SHA-256 placeholders. Put the resulting `t3pulse.rb` in the tap's `Formula` directory. Test the formula on a clean machine before distribution. No public tap or prebuilt download is assumed.
+See the [development guide](development.md) for local checks, integration fixtures and release builds.

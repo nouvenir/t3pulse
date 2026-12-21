@@ -6,6 +6,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -49,6 +50,31 @@ func TestConfig(t *testing.T) {
 	t.Setenv("T3PULSE_NTFY_TOKEN", "unsafe\nvalue")
 	if _, err := c.Token(); err == nil {
 		t.Fatal("bad credential")
+	}
+}
+
+func TestConfigurationGuide(t *testing.T) {
+	guide := string(readBytes(t, "../../docs/configuration.md"))
+	typ := reflect.TypeFor[Config]()
+	for i := 0; i < typ.NumField(); i++ {
+		section := typ.Field(i)
+		name, _, _ := strings.Cut(section.Tag.Get("yaml"), ",")
+		if section.Type.Kind() != reflect.Struct {
+			if !strings.Contains(guide, "`"+name) {
+				t.Errorf("missing setting %s", name)
+			}
+			continue
+		}
+		for j := 0; j < section.Type.NumField(); j++ {
+			field := section.Type.Field(j)
+			if field.Name == "LegacyPrefix" {
+				continue
+			}
+			key, _, _ := strings.Cut(field.Tag.Get("yaml"), ",")
+			if !strings.Contains(guide, "`"+name+"."+key) {
+				t.Errorf("missing setting %s.%s", name, key)
+			}
+		}
 	}
 }
 

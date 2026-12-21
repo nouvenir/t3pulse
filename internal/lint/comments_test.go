@@ -30,7 +30,11 @@ func lintComments(root fs.FS) []string {
 			return err
 		}
 		if entry.IsDir() {
-			if path == ".git" || path == "dist" || entry.Name() == "vendor" {
+			switch path {
+			case ".git", "dist", "docs/node_modules", "docs/.vitepress/dist", "docs/.vitepress/cache":
+				return fs.SkipDir
+			}
+			if entry.Name() == "vendor" {
 				return fs.SkipDir
 			}
 			return nil

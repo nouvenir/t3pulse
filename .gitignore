@@ -11,3 +11,7 @@ writer.lock
 /docs/designs/**/review-log.md
 /docs/designs/**/review-state.json
 .DS_Store
+
+/docs/node_modules/
+/docs/.vitepress/cache/
+/docs/.vitepress/dist/

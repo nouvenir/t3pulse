@@ -16,20 +16,48 @@ archives:
     files:
       - LICENSE
       - README.md
-      - docs/assets/logo.svg
-      - docs/assets/pulse.svg
-      - docs/assets/wordmark.svg
-      - docs/installation.md
-      - docs/upgrade.md
-      - docs/configuration.md
+      - CONTRIBUTING.md
+      - GLOSSARY.md
+      - deploy/config.example.yml
+      - deploy/homebrew/t3pulse.rb.in
       - deploy/launchd/local.t3pulse.plist
-      - deploy/systemd/t3pulse.service
       - deploy/ntfy/compose.yml
       - deploy/ntfy/server.example.yml
-      - deploy/homebrew/t3pulse.rb.in
-      - deploy/config.example.yml
-      - docs/deployment.md
+      - deploy/systemd/t3pulse.service
       - docs/acceptance.md
+      - docs/add-notification.md
+      - docs/android.md
+      - docs/architecture.md
+      - docs/assets/architecture.svg
+      - docs/assets/logo.svg
+      - docs/assets/notification-examples.png
+      - docs/assets/ntfy-add.png
+      - docs/assets/ntfy-directory.png
+      - docs/assets/ntfy-login.png
+      - docs/assets/ntfy-protocol.png
+      - docs/assets/ntfy-self.png
+      - docs/assets/ntfy-subscribe.png
+      - docs/assets/ntfy-verify.png
+      - docs/assets/pulse.svg
+      - docs/assets/wordmark.svg
+      - docs/background.md
+      - docs/cli.md
+      - docs/concepts.md
+      - docs/configuration.md
+      - docs/deployment.md
+      - docs/development.md
+      - docs/diagnostics.md
+      - docs/index.md
+      - docs/installation.md
+      - docs/iphone.md
+      - docs/preferences.md
+      - docs/projects.md
+      - docs/quick-start.md
+      - docs/recovery.md
+      - docs/self-hosting.md
+      - docs/testing.md
+      - docs/threads.md
+      - docs/tunnel.md
 
 checksum:
   name_template: checksums.txt
