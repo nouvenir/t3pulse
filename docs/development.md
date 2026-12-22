@@ -30,10 +30,10 @@ When adding a page, include it in the VitePress sidebar and the file list in `.g
 
 ## Build release archives
 
-Use GoReleaser v2 with `goreleaser release --snapshot` to build all four archives. [Verify and unpack](installation.md#from-a-snapshot) the archive for your host.
+Use GoReleaser v2 with `goreleaser release --snapshot` to build all four archives. [Verify and unpack](installation.md#from-a-release-archive) the archive for your host.
 
 ### Prepare the Homebrew tap
 
-Build from a tagged source archive. In the [formula template](../deploy/homebrew/t3pulse.rb.in), replace the homepage, source URL, version and SHA-256 placeholders. The proposed [tap](https://docs.brew.sh/Taps) is `revezie/homebrew-tap`. Put the formula at `Formula/t3pulse.rb`.
+Build from a tagged source archive. In the [formula template](../deploy/homebrew/t3pulse.rb.in), replace the homepage, source URL, version and SHA-256 placeholders. Put the formula at `Formula/t3pulse.rb` in the `revezie/homebrew-tap` [tap](https://docs.brew.sh/Taps).
 
-Verify the [installation instructions](installation.md#homebrew) on a clean machine and run `brew test revezie/tap/t3pulse`. Confirm the executable and the tap name before removing the pre-release notices from the README, [quick start](quick-start.md#install-t3pulse) and [installation guide](installation.md#homebrew).
+Verify the [installation instructions](installation.md#homebrew) on a clean machine and run `brew test revezie/tap/t3pulse`. Follow the [quick start](quick-start.md) to verify the installed binary.

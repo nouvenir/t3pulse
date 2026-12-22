@@ -12,7 +12,7 @@ Step away from your computer. Get a phone alert when a run needs approval, asks 
 
 <div class="actions">
 
-[Quick start](quick-start.md) [Install with Homebrew](installation.md#homebrew)
+[Quick start](quick-start.md) [Set up with an AI agent](agent-setup.md)
 
 </div>
 
@@ -22,11 +22,11 @@ macOS and Linux · ntfy for iPhone and Android
 
 <figure>
 
-![Minimal approval alert on iPhone and detailed completion alert on Android](assets/notification-examples.png)
+![Minimal shows “Approval needed”. Detailed shows “my-website · Codex” and “Approval needed · Add dark mode”.](assets/notification-examples.png)
 
 <figcaption>
 
-Quick start uses **Minimal** (left) on both platforms. [**Detailed**](configuration.md#choose-lock-screen-content) (right) adds project and thread titles.
+The same approval request in two modes. **Minimal** (left) shows only the event. [**Detailed**](configuration.md#choose-lock-screen-content) (right) adds the project (`my-website`), provider (`Codex`), and thread title (`Add dark mode`).
 
 </figcaption>
 

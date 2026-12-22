@@ -6,19 +6,39 @@ t3pulse runs alongside T3 Code on macOS or Linux. It reads events and sends aler
 
 **[Get your first alert](docs/quick-start.md)** · [Choose a server](docs/deployment.md) · [Troubleshoot delivery](docs/diagnostics.md)
 
-![Minimal approval alert on iPhone and detailed completion alert on Android](docs/assets/notification-examples.png)
+![Minimal shows “Approval needed”. Detailed shows “my-website · Codex” and “Approval needed · Add dark mode”.](docs/assets/notification-examples.png)
 
-*The quick start uses **Minimal** (left) on both platforms. [**Detailed**](docs/configuration.md#choose-lock-screen-content) (right) adds project and thread titles.*
+The same approval request in two modes. **Minimal** (left) shows only the event. [**Detailed**](docs/configuration.md#choose-lock-screen-content) (right) adds the project (`my-website`), provider (`Codex`), and thread title (`Add dark mode`).
 
-## Install
+## Quick start
 
-Until the Homebrew tap is published, [build from source](docs/installation.md#from-source). Once available, install on the computer running T3 Code.
+Start T3 Code on your Mac or Linux machine. In a terminal under the same account, install t3pulse and start setup.
 
 ```sh
 brew install revezie/tap/t3pulse
+t3pulse init
 ```
 
-[Connect your phone and verify a real alert](docs/quick-start.md#set-up-the-host)
+1. Press Enter for **All projects**, grant read-only access, and copy the topic. Choose **y** to run in the background.
+2. [Subscribe in ntfy](docs/quick-start.md#subscribe-on-your-phone) to the topic printed by setup. Anyone with this ntfy.sh topic can read or send alerts. Keep it private.
+3. Lock your phone and send a test alert.
+
+```sh
+t3pulse test
+```
+
+Look for **Test notification** on the lock screen, then [check a real run](docs/quick-start.md#check-a-real-run).
+
+No Docker or ntfy account is required. [Other installation options](docs/installation.md) are available without Homebrew. For self-hosting, see [ntfy with Compose](docs/self-hosting.md) or [t3pulse with Docker](docs/deployment.md#run-t3pulse-in-docker).
+
+## Set up with an AI agent
+
+Paste this prompt into a coding agent on the computer running T3 Code. [Read the setup guide](docs/agent-setup.md) to see what it will do.
+
+```text
+Install and configure t3pulse on this machine. Follow the guide at
+https://github.com/revezie/t3pulse/blob/main/docs/agent-setup.md
+```
 
 ## Customize alerts
 

@@ -53,4 +53,4 @@ Use a stable binary path. Stop any foreground bridge before installing the servi
 
 ## migrate
 
-`t3pulse migrate` is reserved for pre-release installations. Start with [`t3pulse init`](#init).
+For a new installation, use [`t3pulse init`](#init). If t3pulse reports `legacy configuration`, stop forwarding, [back up your files](recovery.md#back-up-the-bridge) and keep forwarding stopped while you run `t3pulse migrate`.

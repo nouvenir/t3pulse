@@ -68,6 +68,7 @@ export default defineConfig({
         { text: 'Introduction', link: '/' },
         { text: 'Installation', link: '/installation' },
         { text: 'Your first alert', link: '/quick-start' },
+        { text: 'Set up with an AI agent', link: '/agent-setup' },
         { text: 'How alerts work', link: '/concepts' },
       ] },
       guides,

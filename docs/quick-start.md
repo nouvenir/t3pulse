@@ -6,11 +6,11 @@ Get a notification on your lock screen when a T3 Code run finishes. One subscrip
 
 Open a terminal on your Mac or Linux host under the account that runs T3 Code.
 
-Install with Homebrew. Until the tap is published, [build from source](installation.md#from-source) and continue with setup below.
-
 ```sh
 brew install revezie/tap/t3pulse
 ```
+
+Without Homebrew, [install a release archive](installation.md#from-a-release-archive). To delegate setup, [use a coding agent](agent-setup.md).
 
 ## Set up the host
 

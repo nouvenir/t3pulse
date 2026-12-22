@@ -11,6 +11,8 @@ Choose where ntfy runs before [initializing the bridge](cli.md#init). You can fo
 | Run ntfy on a LAN or VPN | [Self-hosted ntfy](self-hosting.md) |
 | Reach my server away from home without a phone VPN | [Cloudflare Tunnel](tunnel.md) |
 
+For a containerized bridge, see [Run t3pulse in Docker](#run-t3pulse-in-docker).
+
 ## Anonymous ntfy.sh
 
 Run `t3pulse init`. No server or ntfy account is needed. Choose **All projects** for one random topic or **Per project** for a different random topic per project. Keep topic names private. Anyone with a name can read and publish. Alerts contain only the event type by default.
@@ -49,3 +51,47 @@ Lock your phone and [send a test](diagnostics.md#check-phone-delivery). If messa
 ## Renew T3 access
 
 If forwarding stopped because the grant expired, [renew the grant and restart](diagnostics.md#renew-t3-access).
+
+## Run t3pulse in Docker
+
+Run `ghcr.io/revezie/t3pulse:latest` on the computer running T3 Code. The container uses [host networking](https://docs.docker.com/engine/network/drivers/host/) to connect to T3 Code on `127.0.0.1`. You can keep T3 Code private.
+
+- **Docker Desktop on Mac**. Use version 4.34 or later. Under **Settings → Resources → Network**, select **Enable host networking**, then **Apply and restart**.
+- **Docker Engine on Linux**. The command below enables host networking with `--network host`.
+
+For the default setup, both the container and your phone need HTTPS access to ntfy.sh. To host ntfy separately, see [ntfy with Compose](self-hosting.md).
+
+### Authorize on the host
+
+[Install t3pulse](installation.md) under the account running T3 Code. This example assumes the default T3 and t3pulse paths and a single random ntfy.sh topic.
+
+1. Follow [host setup](quick-start.md#set-up-the-host). Choose **n** at the background prompt so only Docker runs the forwarder.
+2. [Subscribe on your phone](quick-start.md#subscribe-on-your-phone) and [send a test](quick-start.md#verify-delivery). Skip the host `serve` command.
+
+### Start forwarding
+
+Run this in the same account. The container reads the host configuration and writes to the existing state directory. It uses the environment ID and Scratch path without mounting your T3 Code home.
+
+```sh
+docker run -d --name t3pulse --restart unless-stopped \
+  --network host --user "$(id -u):$(id -g)" \
+  --env HOME=/data \
+  --env T3PULSE_T3_CLI= --env T3PULSE_T3_BASE_DIR= \
+  --env T3PULSE_ENVIRONMENT="$(cat "$HOME/.t3/userdata/environment-id")" \
+  --env T3PULSE_SCRATCH_ROOT="$HOME/.t3/scratch" \
+  --mount "type=bind,src=$HOME/.config/t3pulse,dst=/data/.config/t3pulse,readonly" \
+  --mount "type=bind,src=$HOME/.local/state/t3pulse,dst=/data/.local/state/t3pulse" \
+  ghcr.io/revezie/t3pulse:latest serve
+```
+
+Run `docker logs --tail 20 t3pulse` to check startup. [Finish a real run](quick-start.md#check-a-real-run) and confirm that **Completed** appears on your phone. The test alert alone bypasses the forwarder.
+
+### Renew access on the host
+
+The container has no T3 CLI, so it cannot renew access automatically. Before the [read-only grant expires](diagnostics.md#renew-t3-access), run these commands on the host. Restart only after login succeeds.
+
+```sh
+docker stop t3pulse &&
+  t3pulse login &&
+  docker start t3pulse
+```

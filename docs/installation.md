@@ -1,19 +1,17 @@
 # Install t3pulse
 
-Use the same macOS or Linux account that runs T3 Code. This release targets [T3 Code 0.1.16](https://t3.codes/) with the local T3 CLI.
+Install t3pulse on the Mac or Linux computer running [T3 Code](https://t3.codes/). Use the same account that runs T3 Code.
 
 ## Homebrew
-
-Install from the [Homebrew tap](https://docs.brew.sh/Taps) on the computer running T3 Code.
-
-**Before the first release**, use the [source build](#from-source). The command below requires the published tap.
 
 ```sh
 brew install revezie/tap/t3pulse
 t3pulse --help
 ```
 
-Check that `init`, `serve` and `test` appear. Homebrew manages the executable path. Skip the manual build and copy steps below.
+Check that `init`, `serve` and `test` appear. Continue with [your first alert](quick-start.md#set-up-the-host) or [set up with an AI agent](agent-setup.md).
+
+Without Homebrew, [download a release archive](#from-a-release-archive) or [build from source](#from-source).
 
 ## Check T3 Code
 
@@ -27,24 +25,13 @@ If `t3` is missing, install the CLI from T3 Code or set `T3PULSE_T3_CLI` to its 
 
 Continue to [your first alert](quick-start.md#set-up-the-host) for a public topic or [choose a server](deployment.md) for a protected setup.
 
-## From source
+## From a release archive
 
-Clone the repository or use an existing checkout. You need Go 1.25 or newer.
-
-```sh
-git clone https://github.com/revezie/t3pulse.git
-cd t3pulse
-build=$(mktemp -d)
-go build -trimpath -o "$build/t3pulse" ./cmd/t3pulse
-```
-
-[Put the executable on PATH](#put-the-executable-on-path) in the same shell.
-
-## From a snapshot
+Download the archive for your computer and `checksums.txt` from the same [GitHub release](https://github.com/revezie/t3pulse/releases/latest).
 
 Run `uname -sm`. Choose `darwin` for macOS or `linux` for Linux. Match `x86_64` to `amd64` and `arm64` or `aarch64` to `arm64`.
 
-If you received a snapshot from a maintainer, put the archive and its trusted `checksums.txt` in one directory. From that directory, replace the example archive name with your own. On Linux you can use `sha256sum -c` in place of `shasum -a 256 -c`.
+In the download directory, replace the example filename with the archive you downloaded. On Linux you can use `sha256sum -c` in place of `shasum -a 256 -c`.
 
 ```sh
 archive=t3pulse_darwin_arm64.tar.gz
@@ -57,6 +44,21 @@ Continue only if your exact filename reports `OK`. Extract into an empty directo
 build=$(mktemp -d)
 tar -xzf "$archive" -C "$build"
 ```
+
+[Put the executable on PATH](#put-the-executable-on-path) in the same shell.
+
+## From source
+
+You need Go 1.25 or newer. In an existing checkout, start at the repository root and skip the first two commands.
+
+```sh
+git clone https://github.com/revezie/t3pulse.git
+cd t3pulse
+build=$(mktemp -d)
+go build -trimpath -o "$build/t3pulse" ./cmd/t3pulse
+```
+
+[Put the executable on PATH](#put-the-executable-on-path) in the same shell.
 
 ## Put the executable on PATH
 

@@ -21,7 +21,7 @@ These settings apply to all subscribers. t3pulse cannot reliably tell who is sti
 ## Choose lock-screen content
 
 - `minimal` (default for random topics) shows **t3pulse** and **Approval needed**.
-- `detailed` (default for reserved and prefix setups) can show **portal · Codex** and **Approval needed · Fix authentication**, with a link when the destination matches the T3 environment.
+- `detailed` (default for reserved and prefix setups) can show **my-website · Codex** and **Approval needed · Add dark mode**, with a link when the destination matches the T3 environment.
 
 Set `notifications.content` or use `--content`. The bridge omits prompts, command bodies and credentials. Keep sensitive text out of titles. For detailed public alerts, accept the warning during setup. In unattended mode, pass `--allow-public-details`. For an existing config, set `notifications.allowPublicDetails: true` only if you accept the risk. Anyone who learns the topic could see this metadata. A publisher token alone proves nothing about reader permissions.
 

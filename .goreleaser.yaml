@@ -26,6 +26,7 @@ archives:
       - deploy/systemd/t3pulse.service
       - docs/acceptance.md
       - docs/add-notification.md
+      - docs/agent-setup.md
       - docs/android.md
       - docs/architecture.md
       - docs/assets/architecture.svg
