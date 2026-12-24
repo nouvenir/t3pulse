@@ -75,8 +75,12 @@ case "$1" in
   state=active
   if test -e "$HOME/stopped" || ! test -e "$HOME/active"; then state=inactive; fi
   if test "$1" = print; then
-    path="$HOME/Library/LaunchAgents/io.github.revezie.t3pulse.plist"
+    path="$HOME/Library/LaunchAgents/io.github.nouvenir.t3pulse.plist"
     if test "$state" = active; then state=running; else state="not running"; fi
+    if test -e "$HOME/starting"; then
+      state="spawn scheduled"
+      /bin/rm "$HOME/starting"
+    fi
   fi
   if test -e "$HOME/foreign"; then path=/elsewhere; fi
   if test "$1" = show; then
@@ -102,7 +106,7 @@ func TestManagedService(t *testing.T) {
 			s := userService{home, i.path, i.dir, platform == "darwin"}
 			file := filepath.Join(home, ".config/systemd/user/t3pulse-managed.service")
 			if s.darwin {
-				file = filepath.Join(home, "Library/LaunchAgents/io.github.revezie.t3pulse.plist")
+				file = filepath.Join(home, "Library/LaunchAgents/io.github.nouvenir.t3pulse.plist")
 			}
 			script(t, filepath.Join(home, "launchctl"), managerStub)
 			script(t, filepath.Join(home, "systemctl"), managerStub)
@@ -119,6 +123,9 @@ func TestManagedService(t *testing.T) {
 				}
 			}
 			try(s, "status", true, "not installed")
+			if s.darwin {
+				writeFixture(t, home+"/starting", "")
+			}
 			try(s, "install", true, "running")
 			try(s, "status", true, "running")
 			try(s, "install", false, "uninstall")

@@ -23,7 +23,7 @@ If you run [`t3pulse serve`](cli.md#serve) in a terminal, stop it with Ctrl+C an
 
 ## macOS
 
-The managed LaunchAgent `io.github.revezie.t3pulse` starts in the graphical login session. It stops at logout and has no dedicated stderr log. For local diagnostics, stop the managed service and run `t3pulse serve` in the foreground. The manual template below can keep a log.
+The managed LaunchAgent `io.github.nouvenir.t3pulse` starts in the graphical login session. It stops at logout and has no dedicated stderr log. For local diagnostics, stop the managed service and run `t3pulse serve` in the foreground. The manual template below can keep a log.
 
 **Manual alternative.** Edit the absolute paths in the [LaunchAgent](../deploy/launchd/local.t3pulse.plist), including `PATH`. Run `t3pulse doctor` first. Copy the edited file to `~/Library/LaunchAgents/local.t3pulse.plist` and run the following commands from your logged-in session.
 

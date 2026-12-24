@@ -118,7 +118,7 @@ func (s userService) call(ctx context.Context, args ...string) (string, error) {
 
 func (s userService) unit(manual bool) (string, string) {
 	if s.darwin {
-		label := "io.github.revezie.t3pulse"
+		label := "io.github.nouvenir.t3pulse"
 		if manual {
 			label = "local.t3pulse"
 		}
@@ -319,7 +319,7 @@ func (s userService) start(ctx context.Context, file, name string, definition []
 		_, err = s.call(ctx, "enable", "--now", name)
 	}
 	if err == nil {
-		current, err = s.inspect(ctx, false)
+		current, err = s.checkStartup(ctx, file)
 	}
 	if err != nil || !current.running || current.path != file {
 		return errors.New("could not confirm service startup.\nCheck t3pulse service status.\n" + recovery)
@@ -327,6 +327,25 @@ func (s userService) start(ctx context.Context, file, name string, definition []
 	fmt.Fprintln(out, "Managed service running.")
 	fmt.Fprintln(out, "Shell proxy settings are not inherited.")
 	return nil
+}
+
+func (s userService) checkStartup(ctx context.Context, file string) (job, error) {
+	if !s.darwin {
+		return s.inspect(ctx, false)
+	}
+	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
+	defer cancel()
+	for {
+		current, err := s.inspect(ctx, false)
+		if current.running || (current.loaded && current.path != file) {
+			return current, err
+		}
+		select {
+		case <-ctx.Done():
+			return job{}, ctx.Err()
+		case <-time.After(100 * time.Millisecond):
+		}
+	}
 }
 
 func (s userService) remove(ctx context.Context, file, name string, info os.FileInfo, loaded bool, out io.Writer) error {

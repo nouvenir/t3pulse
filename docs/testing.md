@@ -1,6 +1,6 @@
 # Testing
 
-Start with Go 1.25 or later. From the checkout root, run the same checks as [CI](https://github.com/revezie/t3pulse/blob/main/.github/workflows/ci.yml).
+Start with Go 1.25 or later. From the checkout root, run the same checks as [CI](https://github.com/nouvenir/t3pulse/blob/main/.github/workflows/ci.yml).
 
 ```sh
 go mod verify

@@ -8,10 +8,10 @@ t3pulse runs beside T3 Code. Its read-only grant lets it observe a run. Publishi
 
 | Package | Responsibility |
 | --- | --- |
-| [cmd/t3pulse](https://github.com/revezie/t3pulse/tree/main/cmd/t3pulse) | Command parsing, setup, service installation, diagnostics and T3 access |
-| [internal/t3](https://github.com/revezie/t3pulse/tree/main/internal/t3) | Local runtime discovery, authentication and the MCP client |
-| [internal/bridge](https://github.com/revezie/t3pulse/tree/main/internal/bridge) | Project topics, event reconciliation, pending work and ntfy delivery |
-| [internal/private](https://github.com/revezie/t3pulse/tree/main/internal/private) | Checks on private directories and files |
+| [cmd/t3pulse](https://github.com/nouvenir/t3pulse/tree/main/cmd/t3pulse) | Command parsing, setup, service installation, diagnostics and T3 access |
+| [internal/t3](https://github.com/nouvenir/t3pulse/tree/main/internal/t3) | Local runtime discovery, authentication and the MCP client |
+| [internal/bridge](https://github.com/nouvenir/t3pulse/tree/main/internal/bridge) | Project topics, event reconciliation, pending work and ntfy delivery |
+| [internal/private](https://github.com/nouvenir/t3pulse/tree/main/internal/private) | Checks on private directories and files |
 
 ## Trace an approval request
 
@@ -41,8 +41,8 @@ go test ./internal/bridge ./cmd/t3pulse -run 'Test(Directory|PhoneOrigin)'
 
 ## Design decisions
 
-- [Why save pending alerts and poll cursors together?](https://github.com/revezie/t3pulse/blob/main/docs/adr/0002-poll-checkpoints.md) Advancing a cursor on a stream wake-up could skip alerts.
-- [Why keep a topic when a project disappears?](https://github.com/revezie/t3pulse/blob/main/docs/adr/0003-project-topic-reconciliation.md) Reusing a topic can expose a different project to old subscribers.
-- [Why recheck the original grant?](https://github.com/revezie/t3pulse/blob/main/docs/adr/0006-renewal-revocation.md) An operator can revoke access while a replacement is being issued.
+- [Why save pending alerts and poll cursors together?](https://github.com/nouvenir/t3pulse/blob/main/docs/adr/0002-poll-checkpoints.md) Advancing a cursor on a stream wake-up could skip alerts.
+- [Why keep a topic when a project disappears?](https://github.com/nouvenir/t3pulse/blob/main/docs/adr/0003-project-topic-reconciliation.md) Reusing a topic can expose a different project to old subscribers.
+- [Why recheck the original grant?](https://github.com/nouvenir/t3pulse/blob/main/docs/adr/0006-renewal-revocation.md) An operator can revoke access while a replacement is being issued.
 
 [Add a notification type](add-notification.md) · [Run the tests](testing.md)

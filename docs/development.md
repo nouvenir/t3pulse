@@ -1,6 +1,6 @@
 # Contribute to t3pulse
 
-Start with a checkout of [t3pulse](https://github.com/revezie/t3pulse) and Go 1.25 or newer. You can run the [local tests](testing.md) without a T3 session or ntfy credentials.
+Start with a checkout of [t3pulse](https://github.com/nouvenir/t3pulse) and Go 1.25 or newer. You can run the [local tests](testing.md) without a T3 session or ntfy credentials.
 
 ## Make a change
 
@@ -11,7 +11,7 @@ Start with a checkout of [t3pulse](https://github.com/revezie/t3pulse) and Go 1.
 
 ## Report a problem
 
-Open a [GitHub issue](https://github.com/revezie/t3pulse/issues) with reproduction steps, expected and observed results, OS, T3 version and server type. For a missed alert, include the phone OS and whether a notification appeared before unlocking. Remove real topics, thread titles, hostnames, credentials and session files.
+Open a [GitHub issue](https://github.com/nouvenir/t3pulse/issues) with reproduction steps, expected and observed results, OS, T3 version and server type. For a missed alert, include the phone OS and whether a notification appeared before unlocking. Remove real topics, thread titles, hostnames, credentials and session files.
 
 ## Build the docs
 
@@ -34,6 +34,6 @@ Use GoReleaser v2 with `goreleaser release --snapshot` to build all four archive
 
 ### Prepare the Homebrew tap
 
-Build from a tagged source archive. In the [formula template](../deploy/homebrew/t3pulse.rb.in), replace the homepage, source URL, version and SHA-256 placeholders. Put the formula at `Formula/t3pulse.rb` in the `revezie/homebrew-tap` [tap](https://docs.brew.sh/Taps).
+Build from a tagged source archive. In the [formula template](../deploy/homebrew/t3pulse.rb.in), replace the homepage, source URL, version and SHA-256 placeholders. Put the formula at `Formula/t3pulse.rb` in the `nouvenir/homebrew-tap` [tap](https://docs.brew.sh/Taps).
 
-Verify the [installation instructions](installation.md#homebrew) on a clean machine and run `brew test revezie/tap/t3pulse`. Follow the [quick start](quick-start.md) to verify the installed binary.
+Verify the [installation instructions](installation.md#homebrew) on a clean machine and run `brew test nouvenir/tap/t3pulse`. Follow the [quick start](quick-start.md) to verify the installed binary.

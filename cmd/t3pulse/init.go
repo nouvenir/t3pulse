@@ -191,7 +191,7 @@ func setup(ctx context.Context, args []string, home, path, dir string, out io.Wr
 	}
 	if !c.Hosted() {
 		fmt.Fprintln(out, "For iOS wake-ups, check upstream-base-url on your ntfy server.")
-		fmt.Fprintln(out, "https://github.com/revezie/t3pulse/blob/main/docs/deployment.md#check-phone-delivery")
+		fmt.Fprintln(out, "https://github.com/nouvenir/t3pulse/blob/main/docs/deployment.md#check-phone-delivery")
 	}
 	if r.Strategy == "single" {
 		fmt.Fprintln(out, "Lock your phone and run t3pulse test.\nCheck for the alert before opening ntfy.")

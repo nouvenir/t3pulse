@@ -15,7 +15,7 @@ The same approval request in two modes. **Minimal** (left) shows only the event.
 Start T3 Code on your Mac or Linux machine. In a terminal under the same account, install t3pulse and start setup.
 
 ```sh
-brew install revezie/tap/t3pulse
+brew install nouvenir/tap/t3pulse
 t3pulse init
 ```
 
@@ -37,7 +37,7 @@ Paste this prompt into a coding agent on the computer running T3 Code. [Read the
 
 ```text
 Install and configure t3pulse on this machine. Follow the guide at
-https://github.com/revezie/t3pulse/blob/main/docs/agent-setup.md
+https://github.com/nouvenir/t3pulse/blob/main/docs/agent-setup.md
 ```
 
 ## Customize alerts

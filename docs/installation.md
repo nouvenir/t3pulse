@@ -5,7 +5,7 @@ Install t3pulse on the Mac or Linux computer running [T3 Code](https://t3.codes/
 ## Homebrew
 
 ```sh
-brew install revezie/tap/t3pulse
+brew install nouvenir/tap/t3pulse
 t3pulse --help
 ```
 
@@ -27,7 +27,7 @@ Continue to [your first alert](quick-start.md#set-up-the-host) for a public topi
 
 ## From a release archive
 
-Download the archive for your computer and `checksums.txt` from the same [GitHub release](https://github.com/revezie/t3pulse/releases/latest).
+Download the archive for your computer and `checksums.txt` from the same [GitHub release](https://github.com/nouvenir/t3pulse/releases/latest).
 
 Run `uname -sm`. Choose `darwin` for macOS or `linux` for Linux. Match `x86_64` to `amd64` and `arm64` or `aarch64` to `arm64`.
 
@@ -52,7 +52,7 @@ tar -xzf "$archive" -C "$build"
 You need Go 1.25 or newer. In an existing checkout, start at the repository root and skip the first two commands.
 
 ```sh
-git clone https://github.com/revezie/t3pulse.git
+git clone https://github.com/nouvenir/t3pulse.git
 cd t3pulse
 build=$(mktemp -d)
 go build -trimpath -o "$build/t3pulse" ./cmd/t3pulse

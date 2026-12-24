@@ -2,7 +2,7 @@
 
 Use **Question** as a worked example. T3 reports a request with kind `user_input`. The bridge should send one localized question while the request is pending. The prompt itself must stay out of the payload.
 
-Start with the [approval lifecycle](architecture.md#trace-an-approval-request). All the files below are in [internal/bridge](https://github.com/revezie/t3pulse/tree/main/internal/bridge) unless noted.
+Start with the [approval lifecycle](architecture.md#trace-an-approval-request). All the files below are in [internal/bridge](https://github.com/nouvenir/t3pulse/tree/main/internal/bridge) unless noted.
 
 ## 1. Define the behavior in a test
 
@@ -21,7 +21,7 @@ Start from `TestResolutionAndRetry`. Cover both orders of events before wiring i
 
 In `engine.go`, find the `t3.Input` branch of `State.apply`. It maps `user_input` to `question` and falls back to `input` when the kind is unknown. Use the existing request key so the corresponding resolution cancels the right notification.
 
-For a new upstream event shape, first add a fixture in [internal/t3](https://github.com/revezie/t3pulse/tree/main/internal/t3). Decide whether it represents a pending request or a run outcome. A run outcome uses a run ID and the replay window.
+For a new upstream event shape, first add a fixture in [internal/t3](https://github.com/nouvenir/t3pulse/tree/main/internal/t3). Decide whether it represents a pending request or a run outcome. A run outcome uses a run ID and the replay window.
 
 ## 3. Check routing and retries
 

@@ -54,7 +54,7 @@ If forwarding stopped because the grant expired, [renew the grant and restart](d
 
 ## Run t3pulse in Docker
 
-Run `ghcr.io/revezie/t3pulse:latest` on the computer running T3 Code. The container uses [host networking](https://docs.docker.com/engine/network/drivers/host/) to connect to T3 Code on `127.0.0.1`. You can keep T3 Code private.
+Run `ghcr.io/nouvenir/t3pulse:latest` on the computer running T3 Code. The container uses [host networking](https://docs.docker.com/engine/network/drivers/host/) to connect to T3 Code on `127.0.0.1`. You can keep T3 Code private.
 
 - **Docker Desktop on Mac**. Use version 4.34 or later. Under **Settings → Resources → Network**, select **Enable host networking**, then **Apply and restart**.
 - **Docker Engine on Linux**. The command below enables host networking with `--network host`.
@@ -81,7 +81,7 @@ docker run -d --name t3pulse --restart unless-stopped \
   --env T3PULSE_SCRATCH_ROOT="$HOME/.t3/scratch" \
   --mount "type=bind,src=$HOME/.config/t3pulse,dst=/data/.config/t3pulse,readonly" \
   --mount "type=bind,src=$HOME/.local/state/t3pulse,dst=/data/.local/state/t3pulse" \
-  ghcr.io/revezie/t3pulse:latest serve
+  ghcr.io/nouvenir/t3pulse:latest serve
 ```
 
 Run `docker logs --tail 20 t3pulse` to check startup. [Finish a real run](quick-start.md#check-a-real-run) and confirm that **Completed** appears on your phone. The test alert alone bypasses the forwarder.

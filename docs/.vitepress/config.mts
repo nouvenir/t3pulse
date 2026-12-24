@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vitepress'
 
-const repo = 'https://github.com/revezie/t3pulse'
+const repo = 'https://github.com/nouvenir/t3pulse'
 
 const logo = 'data:image/svg+xml;base64,' + readFileSync(new URL('../assets/pulse.svg', import.meta.url), 'base64')
 

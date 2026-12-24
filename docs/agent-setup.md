@@ -4,7 +4,7 @@ Paste this prompt into your coding agent on the Mac or Linux host running T3 Cod
 
 ```text
 Install and configure t3pulse on this machine. Follow the guide at
-https://github.com/revezie/t3pulse/blob/main/docs/agent-setup.md
+https://github.com/nouvenir/t3pulse/blob/main/docs/agent-setup.md
 ```
 
 Keep your phone nearby. You will subscribe in ntfy and confirm delivery on the lock screen.
@@ -16,7 +16,7 @@ Keep topics, tokens and session contents out of chat, logs and command history. 
 ### Check the host
 
 1. Confirm the current account runs T3 Code and [check the T3 CLI](installation.md#check-t3-code). If T3 Code is stopped, ask the user to start it.
-2. Check for an existing executable and [configuration and state files](configuration.md#files-and-overrides), including path overrides. If the executable is missing, run `brew install revezie/tap/t3pulse` and verify `t3pulse --help`. If Homebrew is unavailable, offer the [release archive](installation.md#from-a-release-archive). Preserve existing files.
+2. Check for an existing executable and [configuration and state files](configuration.md#files-and-overrides), including path overrides. If the executable is missing, run `brew install nouvenir/tap/t3pulse` and verify `t3pulse --help`. If Homebrew is unavailable, offer the [release archive](installation.md#from-a-release-archive). Preserve existing files.
 3. For an existing installation, skip initialization. If files are incomplete, stop and follow [setup troubleshooting](diagnostics.md#troubleshooting). Keep existing server, subscriptions and service settings.
 
 ### Initialize a fresh installation
