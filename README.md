@@ -10,6 +10,14 @@ t3pulse runs alongside T3 Code on macOS or Linux and sends alerts to your iPhone
 
 The same approval request in two modes. **Minimal** (left) shows only the event. [**Detailed**](docs/configuration.md#choose-lock-screen-content) (right) adds the project (`my-website`), provider (`Codex`), and thread title (`Add dark mode`).
 
+## Features
+
+- **Mobile notifications** · Receive alerts on iOS and Android through [ntfy](https://ntfy.sh/). Your T3 Code host can stay private.
+- **Project subscriptions** · [Follow individual projects](docs/projects.md) or get all your alerts in one feed.
+- **Smart filtering** · [Get notified only when your agent needs input](docs/preferences.md), such as an approval or an answer.
+- **Deep links** · [Open the matching thread](docs/threads.md) from a detailed alert on a paired phone, then respond in T3 Code.
+- **Privacy controls** · [Choose what appears on your lock screen](docs/configuration.md#choose-lock-screen-content) or [self-host ntfy](docs/self-hosting.md).
+
 ## Quick start
 
 Start T3 Code on your Mac or Linux machine. In a terminal under the same account, install t3pulse and start setup.
