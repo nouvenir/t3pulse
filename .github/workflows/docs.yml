@@ -21,12 +21,13 @@ jobs:
       - run: npm ci --prefix docs
       - run: npm run build --prefix docs
       - uses: actions/upload-pages-artifact@v4
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && !github.event.repository.private && github.repository == 'nouvenir/t3pulse'
         with:
           path: docs/.vitepress/dist
 
   deploy:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && !github.event.repository.private && github.repository == 'nouvenir/t3pulse'
+    concurrency: github-pages
     needs: build
     runs-on: ubuntu-latest
     permissions:

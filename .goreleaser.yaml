@@ -15,6 +15,10 @@ archives:
     name_template: "t3pulse_{{ .Os }}_{{ .Arch }}"
     files:
       - LICENSE
+      - deploy/licenses/Go.txt
+      - deploy/licenses/go-yaml.txt
+      - deploy/licenses/go-yaml-NOTICE.txt
+      - deploy/licenses/Apache-2.0.txt
       - README.md
       - CONTRIBUTING.md
       - GLOSSARY.md

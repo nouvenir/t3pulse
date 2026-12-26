@@ -23,7 +23,7 @@ Leave the integration variables below unset. The local suite needs neither a run
 
 ## Verify phone behavior
 
-Before release, run the [five-minute first-use check](acceptance.md#five-minute-first-use-check) with a new participant on each platform.
+For onboarding changes, run the [five-minute first-use check](acceptance.md#five-minute-first-use-check) with a new participant on each platform.
 
 Use the [device checklist](acceptance.md#owner-device-checks) with synthetic projects. Record phone delivery separately from server acceptance. A local unit test cannot tell whether a locked phone showed an alert.
 

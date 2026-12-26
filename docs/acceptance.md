@@ -6,7 +6,7 @@ Record the T3, ntfy server, phone app and OS versions. Use synthetic projects an
 
 ### Five-minute first-use check
 
-Run this before release with someone who has never used t3pulse. Repeat with a different first-time user for each phone platform. Use a clean macOS or Linux account with Homebrew and a running T3 Code installation, its CLI and a harmless sample project. Have a phone ready with app store access. Record whether ntfy was already installed.
+Run this after onboarding changes with someone who has never used t3pulse. Repeat with a different first-time user for each phone platform. Use a clean macOS or Linux account with Homebrew and a running T3 Code installation, its CLI and a harmless sample project. Have a phone ready with app store access. Record whether ntfy was already installed.
 
 Give the participant only the [README](../README.md) and this task.
 

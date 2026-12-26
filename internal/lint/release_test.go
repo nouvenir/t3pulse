@@ -2,6 +2,7 @@ package lint
 
 import (
 	"os"
+	"os/exec"
 	"path"
 	"regexp"
 	"slices"
@@ -30,7 +31,7 @@ func TestReleaseFiles(t *testing.T) {
 	}
 	readYAML(t, ".goreleaser.yaml", &cfg)
 	if !cfg.Release.Disable || len(cfg.Archives) == 0 {
-		t.Fatal("expected local snapshot archives with publishing disabled")
+		t.Fatal("GoReleaser should build archives and leave publication to GitHub Actions")
 	}
 	link := regexp.MustCompile(`\]\(([^)#]+)`)
 	private := regexp.MustCompile(`/(Users|home)/[a-zA-Z0-9_.-]+|-----BEGIN [A-Z ]*PRIVATE KEY-----`)
@@ -41,8 +42,13 @@ func TestReleaseFiles(t *testing.T) {
 	defer root.Close()
 	local := regexp.MustCompile(`(^|/)(\.env|config\.yml|server\.yml|session\.json|state\.json|.*\.(token|bak))$`)
 	for _, archive := range cfg.Archives {
-		if !slices.Contains(archive.Files, "README.md") || !slices.Contains(archive.Files, "LICENSE") {
-			t.Error("missing README or license")
+		for _, name := range []string{
+			"README.md", "LICENSE", "deploy/licenses/Go.txt", "deploy/licenses/Apache-2.0.txt",
+			"deploy/licenses/go-yaml.txt", "deploy/licenses/go-yaml-NOTICE.txt",
+		} {
+			if !slices.Contains(archive.Files, name) {
+				t.Errorf("missing %s", name)
+			}
 		}
 		for _, name := range archive.Files {
 			if path.Clean(name) != name || strings.HasPrefix(name, "docs/designs/") || local.MatchString(name) {
@@ -69,6 +75,40 @@ func TestReleaseFiles(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+func TestHomebrewFormula(t *testing.T) {
+	file := path.Join(t.TempDir(), "checksums.txt")
+	render := func(tag, sums string) ([]byte, error) {
+		if err := os.WriteFile(file, []byte(sums), 0600); err != nil {
+			t.Fatal(err)
+		}
+		cmd := exec.Command("bash", "deploy/homebrew/formula.sh", tag, file)
+		cmd.Dir = "../.."
+		return cmd.CombinedOutput()
+	}
+	targets := []string{"darwin_arm64", "darwin_amd64", "linux_arm64", "linux_amd64"}
+	var sums string
+	for i, target := range targets {
+		sums += strings.Repeat(string("abcd"[i]), 64) + "  t3pulse_" + target + ".tar.gz\n"
+	}
+	out, err := render("v1.2.3", sums)
+	if err != nil || !strings.Contains(string(out), `version "1.2.3"`) {
+		t.Fatalf("render: %v, %s", err, out)
+	}
+	for i, target := range targets {
+		if !regexp.MustCompile(target + `[.]tar[.]gz"\s+sha256 "` + strings.Repeat(string("abcd"[i]), 64) + `"`).Match(out) {
+			t.Errorf("incorrect checksum for %s", target)
+		}
+	}
+	for _, invalid := range []string{"", sums + sums} {
+		if _, err := render("v1.2.3", invalid); err == nil {
+			t.Error("accepted missing or duplicate checksums")
+		}
+	}
+	if _, err := render("v1.2.3-rc.1", sums); err == nil {
+		t.Error("accepted a prerelease")
 	}
 }
 

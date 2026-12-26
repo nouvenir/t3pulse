@@ -24,16 +24,8 @@ npm run build --prefix docs
 
 For local editing run `npm run dev --prefix docs`. Keep links relative so they work in GitHub and the release archive. The site builds at `/t3pulse/`. Use fictional topics and accounts for screenshots. The phone guides show ntfy 1.25.2 from Google Play and an offline simulator build of ntfy iOS 1.7.0 with simulated authentication. The lock screens are illustrations. Verify delivery separately on a [locked phone](diagnostics.md#check-phone-delivery).
 
-The Documentation workflow checks pull requests and pushes to main. To publish, select GitHub Actions as the Pages source and run that workflow manually on main. Review the generated files first. The site can be public even when the repository is private.
-
 When adding a page, include it in the VitePress sidebar and the file list in `.goreleaser.yaml`. Check links from a source checkout and the built site.
 
 ## Build release archives
 
 Use GoReleaser v2 with `goreleaser release --snapshot` to build all four archives. [Verify and unpack](installation.md#from-a-release-archive) the archive for your host.
-
-### Prepare the Homebrew tap
-
-Build from a tagged source archive. In the [formula template](../deploy/homebrew/t3pulse.rb.in), replace the homepage, source URL, version and SHA-256 placeholders. Put the formula at `Formula/t3pulse.rb` in the `nouvenir/homebrew-tap` [tap](https://docs.brew.sh/Taps).
-
-Verify the [installation instructions](installation.md#homebrew) on a clean machine and run `brew test nouvenir/tap/t3pulse`. Follow the [quick start](quick-start.md) to verify the installed binary.
