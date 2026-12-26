@@ -1,10 +1,10 @@
 # ![t3pulse](docs/assets/logo.svg)
 
-**Know when [T3 Code](https://t3.codes/) needs you.** Get an alert on iPhone or Android when a run needs approval, asks a question, finishes or fails.
+**Mobile notifications for [T3 Code](https://t3.codes/).** Step away from your desk. Get notified on your phone when your coding agent needs approval, asks a question, finishes a task, or encounters an error.
 
-t3pulse runs alongside T3 Code on macOS or Linux. It reads events and sends alerts through [ntfy](https://ntfy.sh/). You approve requests in T3 Code. Your T3 host can stay private.
+t3pulse runs alongside T3 Code on macOS or Linux and sends alerts to your iPhone or Android phone through [ntfy](https://ntfy.sh/). Your T3 Code host can stay private. You approve requests in T3 Code.
 
-**[Get your first alert](docs/quick-start.md)** · [Choose a server](docs/deployment.md) · [Troubleshoot delivery](docs/diagnostics.md)
+**[Documentation](https://nouvenir.github.io/t3pulse/)** · [Quick Start](https://nouvenir.github.io/t3pulse/quick-start.html) · [Releases](https://github.com/nouvenir/t3pulse/releases)
 
 ![Minimal shows “Approval needed”. Detailed shows “my-website · Codex” and “Approval needed · Add dark mode”.](docs/assets/notification-examples.png)
 
