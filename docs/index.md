@@ -1,3 +1,7 @@
+<script setup>
+import AgentSetup from './.vitepress/theme/AgentSetup.vue'
+</script>
+
 <main class="landing">
 
 <div class="intro">
@@ -10,9 +14,11 @@
 
 Step away from your computer. Get a phone alert when a run needs approval, asks a question, finishes or fails.
 
+<AgentSetup />
+
 <div class="actions">
 
-[Quick start](quick-start.md) [Set up with an AI agent](agent-setup.md)
+[Quick start](quick-start.md) · [Documentation](documentation.md)
 
 </div>
 

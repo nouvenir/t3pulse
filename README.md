@@ -4,7 +4,7 @@
 
 t3pulse runs alongside T3 Code on macOS or Linux and sends alerts to your iPhone or Android phone through [ntfy](https://ntfy.sh/). Your T3 Code host can stay private. You approve requests in T3 Code.
 
-**[Documentation](https://nouvenir.github.io/t3pulse/)** · [Quick Start](https://nouvenir.github.io/t3pulse/quick-start.html) · [Releases](https://github.com/nouvenir/t3pulse/releases)
+**[Documentation](https://nouvenir.github.io/t3pulse/documentation.html)** · [Quick Start](https://nouvenir.github.io/t3pulse/quick-start.html) · [Releases](https://github.com/nouvenir/t3pulse/releases)
 
 ![Minimal shows “Approval needed”. Detailed shows “my-website · Codex” and “Approval needed · Add dark mode”.](docs/assets/notification-examples.png)
 

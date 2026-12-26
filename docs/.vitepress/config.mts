@@ -58,17 +58,17 @@ export default defineConfig({
     search: { provider: 'local' },
     socialLinks: [{ icon: 'github', link: repo }],
     nav: [
-      { text: 'Quick start', link: '/quick-start' },
+      { text: 'Documentation', link: '/documentation' },
       guides,
       reference,
       { text: 'Contribute', link: '/development' },
     ],
     sidebar: [
       { text: 'Get started', items: [
-        { text: 'Introduction', link: '/' },
-        { text: 'Installation', link: '/installation' },
-        { text: 'Your first alert', link: '/quick-start' },
+        { text: 'Documentation', link: '/documentation' },
         { text: 'Set up with an AI agent', link: '/agent-setup' },
+        { text: 'Quick start', link: '/quick-start' },
+        { text: 'Installation', link: '/installation' },
         { text: 'How alerts work', link: '/concepts' },
       ] },
       guides,

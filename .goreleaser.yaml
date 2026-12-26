@@ -52,6 +52,7 @@ archives:
       - docs/deployment.md
       - docs/development.md
       - docs/diagnostics.md
+      - docs/documentation.md
       - docs/index.md
       - docs/installation.md
       - docs/iphone.md
